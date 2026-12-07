@@ -1,12 +1,12 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio set in Cormorant Garamond and Hanken Grotesk, with one red dot as the only accent.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio set in Cormorant Garamond and Hanken Grotesk, with one red dot as the only accent. The home page opens on a dark, player-style first screen.
 
 ## Pages
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | Home: hero, selected work, services, process, reviews, toolkit |
+| `/` | `index.html` | Home: a dark player-style first screen (sidebar, quick picks, now-playing bar, brief matcher), then selected work, services, process, reviews, toolkit |
 | `/work/` | `work/index.html` | Contact sheet and a filterable index of all ten projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
 | `/services/` | `services/index.html` | Services and the scope estimator |
@@ -21,6 +21,15 @@ Each page is plain HTML with its content written in place, so editing a sentence
 - `src/site.css` holds the styles shared by every page. Anything specific to one page sits in that page's `<style>`.
 - `src/site.js` holds all behaviour: the phone menu, the work filter, the outage demo, the estimator and the contact form. Each block only runs on pages that contain its markup.
 - The contact form and the estimator open a pre-written email to hello@kumarharsh.in. There is no backend.
+
+### Home first screen
+
+The top of `/` is a dark, player-style shell. It is the only part of the site on a dark theme; everything below it still uses `src/site.css`.
+
+- `src/home.css` styles the shell. Every rule is scoped under `.app`, so it cannot leak into the light pages. The accent there is a lighter red-orange for dark backgrounds.
+- `src/home.js` adds the greeting, the showcase player (play, previous, next, scrubber), the project filter chips and the brief matcher. Without JavaScript the page still shows all links and tiles.
+- The project tiles and the four service rows in the sidebar are plain HTML in `index.html`. Each carries `data-tags` (words the brief matcher looks for), `data-h` (its cover hue) and, for projects, `data-stack`. **To add or change a project, edit its tile there**; the matcher and the player read from the markup, so there is no second list to update. A project's icon is the same SVG used on `/work/`.
+- The brief matcher is not a language model. It scores the words a visitor types against each tile's `data-tags` in the browser and builds a pre-written email. Nothing is sent anywhere.
 
 ## Run it
 
@@ -39,7 +48,7 @@ Vercel builds the site with `vite build` and serves `dist/`.
 
 - `404.html` is shown for any unknown URL (Vercel serves it automatically).
 - `public/` holds the favicon, the touch icon, `og.png` (the 1200 by 630 share card), `robots.txt`, `sitemap.xml` and `feed.xml` (RSS for `/writing/`).
-- `public/fonts/` holds the self-hosted Cormorant Garamond and Hanken Grotesk files (SIL Open Font License, licences included). The `@font-face` rules sit at the top of `src/site.css`.
+- `public/fonts/` holds the self-hosted Cormorant Garamond and Hanken Grotesk files (SIL Open Font License, licences included). The `@font-face` rules sit at the top of `src/site.css`. The home first screen also uses a variable Hanken Grotesk (`hanken-grotesk-variable-*.woff2`), declared in `src/home.css` as its own family, `Hanken Grotesk Variable`.
 - `vercel.json` adds security headers, long caching for `/assets/` and `/fonts/`, and trailing slashes on routes.
 - Canonical URLs, the sitemap and the JSON-LD use `https://www.kumarharsh.in`, because the bare domain redirects to `www`. If you flip that redirect in Vercel, change them to match.
 
