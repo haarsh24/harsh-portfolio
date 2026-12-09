@@ -38,6 +38,36 @@ const make = (tag, cls, text) => {
   }));
   const total = tracks.length;
 
+  /* What a project's button says depends on where it goes: a live site, the code, or a case study page here. */
+  const actionFor = (href) => {
+    if (/^https?:\/\/(www\.)?github\.com\//i.test(href)) return { label: 'View code', ext: true };
+    if (/^https?:\/\//i.test(href)) return { label: 'Live demo', ext: true };
+    return { label: 'Case study', ext: false };
+  };
+  const goLabel = (t) => `${t.act.label}: ${t.title}${t.act.ext ? ' (opens in a new tab)' : ''}`;
+  /* With scripting on, a row only selects its project, so a stray click never leaves the page. The way out is a
+     separate button that appears when the row is hovered, focused or picked. Without scripting the row stays a plain link. */
+  tracks.forEach((t) => {
+    t.act = actionFor(t.href);
+    const old = $('.trk-a', t.el);
+    const row = make('button', 'trk-a');
+    row.type = 'button';
+    row.append(...old.childNodes);
+    old.replaceWith(row);
+    const go = make('a', 'trk-go');
+    go.href = t.href;
+    go.setAttribute('aria-label', goLabel(t));
+    go.append(make('span', null, t.act.label));
+    if (t.act.ext) {
+      go.target = '_blank';
+      go.rel = 'noopener';
+      const arrow = make('span', 'ar', '\u2197');
+      arrow.setAttribute('aria-hidden', 'true');
+      go.append(arrow);
+    }
+    row.after(go);
+  });
+
   /* ---------- Now playing ---------- */
   const deck = $('#deck');
   const npCover = $('#np-cv');
@@ -56,6 +86,7 @@ const make = (tag, cls, text) => {
   let previewing = false; // true while the pointer or focus is on a row in the tracklist
   let timer = null;
   let playing = false;
+  let startInSongs = null; // set below when there are songs: the page opens on Songs
 
   function show(i) {
     const t = tracks[i];
@@ -65,12 +96,17 @@ const make = (tag, cls, text) => {
     npSub.textContent = t.sub;
     npStack.textContent = t.stack;
     npOpen.href = t.href;
-    npOpen.setAttribute('aria-label', `Open project: ${t.title}`);
+    npOpen.textContent = t.act.label;
+    if (t.act.ext) { npOpen.target = '_blank'; npOpen.rel = 'noopener'; } else { npOpen.removeAttribute('target'); npOpen.removeAttribute('rel'); }
+    npOpen.setAttribute('aria-label', goLabel(t));
   }
 
-  function select(i) {
+  function select(i, pick = false) {
     current = (i + total) % total;
-    tracks.forEach((x, n) => x.el.classList.toggle('is-current', n === current));
+    tracks.forEach((x, n) => {
+      x.el.classList.toggle('is-current', n === current);
+      x.el.classList.toggle('is-picked', pick && n === current);
+    });
     pos.textContent = String(current + 1).padStart(2, '0');
     scrub.value = String(current + 1);
     ticks.forEach((t, n) => t.classList.toggle('on', n === current));
@@ -115,6 +151,15 @@ const make = (tag, cls, text) => {
     show(tracks.findIndex((t) => t.el === row));
   };
   const settle = () => { previewing = false; show(current); };
+  list.addEventListener('click', (e) => {
+    const row = e.target.closest('button.trk-a');
+    if (!row) return;
+    const i = tracks.findIndex((t) => t.el === row.closest('.trk'));
+    if (i < 0) return;
+    if (playing) stop(); // hold on the project they chose
+    previewing = false;
+    select(i, true);
+  });
   list.addEventListener('pointerover', preview);
   list.addEventListener('focusin', preview);
   list.addEventListener('pointerleave', settle);
@@ -284,7 +329,7 @@ const make = (tag, cls, text) => {
       npOpen.target = '_blank';
       npOpen.rel = 'noopener';
       npOpen.textContent = `Open on ${where}`;
-      npOpen.setAttribute('aria-label', `Open ${s.title} on ${where} (new tab)`);
+      npOpen.setAttribute('aria-label', `Open on ${where}: ${s.title} (opens in a new tab)`);
       rows.forEach((li, n) => {
         li.classList.toggle('is-current', n === i);
         $('.trk-a', li).toggleAttribute('aria-current', n === i);
@@ -387,9 +432,6 @@ const make = (tag, cls, text) => {
         Object.assign(scrub, { min: saved.min, max: saved.max, step: saved.step });
         scrub.setAttribute('aria-label', saved.label);
         endLabel.textContent = saved.end;
-        npOpen.removeAttribute('target');
-        npOpen.removeAttribute('rel');
-        npOpen.textContent = 'Open project';
         if ('mediaSession' in navigator) {
           ['play', 'pause', 'previoustrack', 'nexttrack'].forEach((a) => navigator.mediaSession.setActionHandler(a, null));
           navigator.mediaSession.metadata = null;
@@ -398,6 +440,7 @@ const make = (tag, cls, text) => {
       }
     }
     modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    startInSongs = () => setMode('music');
   }
 
   /* ---------- Brief matcher ---------- */
@@ -570,5 +613,6 @@ const make = (tag, cls, text) => {
 
   /* ---------- Ready ---------- */
   select(0);
+  if (startInSongs) startInSongs();
   app.dataset.ready = '';
 })();

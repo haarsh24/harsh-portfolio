@@ -1,7 +1,37 @@
 [
-  {"title": "Numb", "artist": "Linkin Park", "spotify": "https://open.spotify.com/track/2nLtzopw4rPReszdYBJU6h"},
-  {"title": "In the End", "artist": "Linkin Park", "spotify": "https://open.spotify.com/track/60a0Rd6pjrkxjPbaKzXjfq"},
-  {"title": "Crawling", "artist": "Linkin Park", "spotify": "https://open.spotify.com/track/7Dhv6BTigPr4zlKMwgSuS8"},
-  {"title": "Too Many Nights", "artist": "Metro Boomin, Future, Don Toliver", "spotify": "https://open.spotify.com/track/2Hh3ETdQKrmSI3QS0hme7g"},
-  {"title": "Reflections", "artist": "The Neighbourhood", "spotify": "https://open.spotify.com/track/2xql0pid3EUwW38AsywxhV"}
+  {
+    "title": "Numb",
+    "artist": "Linkin Park",
+    "spotify": "https://open.spotify.com/track/2nLtzopw4rPReszdYBJU6h"
+  },
+  {
+    "title": "In the End",
+    "artist": "Linkin Park",
+    "spotify": "https://open.spotify.com/track/60a0Rd6pjrkxjPbaKzXjfq"
+  },
+  {
+    "title": "Crawling",
+    "artist": "Linkin Park",
+    "spotify": "https://open.spotify.com/track/7Dhv6BTigPr4zlKMwgSuS8"
+  },
+  {
+    "title": "Too Many Nights",
+    "artist": "Metro Boomin, Future, Don Toliver",
+    "spotify": "https://open.spotify.com/track/2Hh3ETdQKrmSI3QS0hme7g"
+  },
+  {
+    "title": "Reflections",
+    "artist": "The Neighbourhood",
+    "spotify": "https://open.spotify.com/track/2xql0pid3EUwW38AsywxhV"
+  },
+  {
+    "title": "Somewhere I Belong",
+    "artist": "Linkin Park",
+    "spotify": "https://open.spotify.com/track/3fjmSxt0PskST13CSdBUFx"
+  },
+  {
+    "title": "What I've Done",
+    "artist": "Linkin Park",
+    "spotify": "https://open.spotify.com/track/4wfyFIRnxdIN0v4OGtXcX3"
+  }
 ]

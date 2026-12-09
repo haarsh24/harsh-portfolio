@@ -107,6 +107,16 @@
 .app .trk-a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:38px;padding:0 6px;border-bottom:1px solid var(--line);transition:background .2s}
 .app .trk-a:hover,.app .trk.is-current .trk-a{background:rgba(31,39,35,.04)}
 .app .trk-a:focus-visible{outline-offset:-2px}
+/* A project's way out is a button that appears on hover, focus or tap, so clicking a row never navigates by itself */
+.app .tracks .trk{position:relative}
+.app .trk-go{position:absolute;right:6px;top:50%;z-index:1;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 13px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:13.5px;font-weight:500;white-space:nowrap;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .18s,box-shadow .18s}
+.app .trk-go::before{content:"";position:absolute;inset:-9px -6px}
+.app .trk-go:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--acc)}
+.app .trk-go:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app .trk:hover .trk-go,.app .trk:focus-within .trk-go,.app .trk.is-picked .trk-go{opacity:1;pointer-events:auto}
+.app .tracks:not(.songs) .trk:hover small,.app .tracks:not(.songs) .trk:focus-within small,.app .tracks:not(.songs) .trk.is-picked small{display:none}
+.app .tracks:not(.songs) .trk:hover .trk-a,.app .tracks:not(.songs) .trk:focus-within .trk-a,.app .tracks:not(.songs) .trk.is-picked .trk-a{padding-right:122px}
+.app .trk-go .ar{font-size:12px}
 .app .n,.app .eq{grid-column:1;grid-row:1}
 .app .n{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:var(--mut)}
 .app .trk b{grid-column:2;overflow:hidden;font-size:15.5px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
@@ -224,7 +234,7 @@
 
 @media (prefers-reduced-motion:reduce){
   .app{transition:none}
-  .app .cv,.app .btn,.app .trk-a,.app .res-row,.app .fx .arm,.app .md,.app .deck .glow,.app .song .th{transition:none}
+  .app .cv,.app .btn,.app .trk-a,.app .trk-go,.app .res-row,.app .fx .arm,.app .md,.app .deck .glow,.app .song .th{transition:none}
   .app .disc,.app .cv img{animation:none}
   .app.is-playing .trk.is-current .eq i{animation:none}
 }
