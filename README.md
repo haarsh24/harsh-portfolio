@@ -24,11 +24,11 @@ Each page is plain HTML with its content written in place, so editing a sentence
 
 ### Home first screen
 
-The top of `/` is a quiet, dark music-player layout: a short headline and brief box on the left, a "now playing" card with a tracklist of projects on the right. It is the only part of the site on a dark theme; everything below it still uses `src/site.css`.
+The top of `/` is a light, minimal turntable: a short headline and brief box on the left; on the right a line-drawn record with a tonearm, the project that is "playing", and a plain tracklist. It uses the site's own paper and ink and the standard site header, so it reads as part of the page.
 
-- `src/home.css` styles it. Every rule is scoped under `.app`, so it cannot leak into the light pages. The only colour accent is the small red dot (brand and availability).
-- `src/home.js` adds the player (play, previous, next, scrubber, hover preview) and the brief matcher. Without JavaScript the page still shows the headline, every project link and the service links.
-- The ten tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (cover hue), `data-stack` and optionally `data-np` (longer subtitle for the player). **To add or change a project, edit its row there**; the player and matcher read from the markup, so there is no second list to update. A project's icon is the same SVG used on `/work/`.
+- `src/home.css` styles it. Every rule is scoped under `.app`, so it cannot leak into the other pages. The only accent is the site's red (header dot, current dial tick, scrubber thumb, stylus).
+- `src/home.js` adds the player (play, previous, next, scrubber, hover preview, click the record to play or pause) and the brief matcher. Without JavaScript the page still shows the headline, every project link and the service links.
+- The ten tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). **To add or change a project, edit its row there**; the player and matcher read from the markup, so there is no second list to update. A project's icon is the same SVG used on `/work/`. The dial has one tick per row, so adding or removing a row means adding or removing a `.mj` tick in the `.fx` SVG too.
 - The brief matcher is not a language model. It scores the words a visitor types against each row's `data-tags` in the browser and builds a pre-written email. Nothing is sent anywhere.
 
 ## Run it

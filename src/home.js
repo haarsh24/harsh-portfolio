@@ -46,6 +46,7 @@ const make = (tag, cls, text) => {
   const pos = $('#pos');
   const scrub = $('#scrub');
   const playBtn = $('#play');
+  const ticks = $$('.mj', deck);
   const ICON_PLAY = playBtn.innerHTML;
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>';
 
@@ -70,6 +71,7 @@ const make = (tag, cls, text) => {
     tracks.forEach((x, n) => x.el.classList.toggle('is-current', n === current));
     pos.textContent = String(current + 1).padStart(2, '0');
     scrub.value = String(current + 1);
+    ticks.forEach((t, n) => t.classList.toggle('on', n === current));
     scrub.style.setProperty('--p', `${(current / (total - 1)) * 100}%`);
     scrub.setAttribute('aria-valuetext', `Project ${current + 1} of ${total}: ${tracks[current].title}`);
     if (!previewing) show(current);
@@ -95,6 +97,7 @@ const make = (tag, cls, text) => {
   $('#prev').addEventListener('click', () => { select(current - 1); restartTimer(); });
   $('#next').addEventListener('click', () => { select(current + 1); restartTimer(); });
   playBtn.addEventListener('click', () => (playing ? stop() : start()));
+  deck.addEventListener('click', () => playBtn.click()); // the turntable itself is a bigger target for the same control
   scrub.addEventListener('input', () => { select(Number(scrub.value) - 1); restartTimer(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 
