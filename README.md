@@ -6,7 +6,7 @@ Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfol
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | One page with every section: a turntable first screen with a brief matcher, then proof, Work (`#work`), Services (`#services`), About (`#about`), Writing (`#writing`) and Contact (`#contact`) |
+| `/` | `index.html` | One page with every section: a turntable first screen with a brief matcher, then a row of numbers, and short Work (`#work`, three featured projects), Services (`#services`), About (`#about`), Writing (`#writing`) and Contact (`#contact`) sections. Each links to its deep page, which keeps the full detail |
 | `/work/` | `work/index.html` | Contact sheet and a filterable index of all eleven projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
 | `/work/changelens/` | `work/changelens/index.html` | ChangeLens case study (code change impact analysis, runs on your computer) |
@@ -34,7 +34,7 @@ Each page is plain HTML with its content written in place, so editing a sentence
 - The eleven tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). The Work section lists the same ten projects as `li.wk-i` rows and reuses each project's SVG from its record label. **To add or change a project, edit its `li.trk` row and its `li.wk-i` row.** The dial has one tick per row, so adding or removing a row also means adding or removing a `.mj` tick in the `.fx` SVG.
 - The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too. The Contact section's form (`#cform`) works like the one on `/contact/`.
 - The brief matcher is not a language model. It scores the words a visitor types against each row's `data-tags` in the browser and builds a pre-written email. Nothing is sent anywhere.
-- Honey and ChangeLens are the featured projects: the first two Work rows carry the class `wk-feat` in `index.html`. Remove that class to make every row equal.
+- The home page's Work section shows three featured projects (Honey, ChangeLens, Memory), all with the class `wk-feat`. The full list of eleven is in the player's tracklist and on `/work/`. The service chips under the headline (`nav.svc`) are hidden but kept, because the matcher reads them.
 - The player opens on Songs and has a Projects / Songs switch above the list. Clicking a project row only selects it; a Live demo, View code or Case study button appears on hover, focus or tap, so nothing navigates by accident. The songs are in `src/songs.json` as `{ "title": "...", "artist": "...", "spotify": "<track link>" }` (the Spotify link is only for the Open link; `"apple": "<iTunes track id>"` is optional and pins an exact version). An empty list removes the switch and loads nothing extra. When the page loads on Songs, it asks Apple's free iTunes Search API for each song's album art and 30-second preview, plays it with a plain `<audio>` element, and sets the lock-screen controls through the Media Session API. Previews are 30 seconds because full songs cannot be hosted or embedded without a licence or a visible video player.
 
 ## Run it

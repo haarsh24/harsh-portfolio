@@ -144,9 +144,10 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
-    const subject = encodeURIComponent(`Project brief: ${data.get('project')}`);
+    const kind = data.get('project');
+    const subject = encodeURIComponent(kind ? `Project brief: ${kind}` : 'Project brief');
     const body = encodeURIComponent(
-      `Hi Harsh,\n\n${data.get('message')}\n\nWhat I want to build: ${data.get('project')}\n\nBest,\n${data.get('name')}\n${data.get('email')}`
+      `Hi Harsh,\n\n${data.get('message')}${kind ? `\n\nWhat I want to build: ${kind}` : ''}\n\nBest,\n${data.get('name')}\n${data.get('email')}`
     );
     window.location.href = `mailto:hello@kumarharsh.in?subject=${subject}&body=${body}`;
     if (note) note.textContent = 'Opening your email app. If nothing opens, write to hello@kumarharsh.in.';
