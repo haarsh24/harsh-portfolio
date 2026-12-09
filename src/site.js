@@ -137,7 +137,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /* ---------- Contact: compose the brief as an email ---------- */
 (function brief() {
-  const form = $('#brief');
+  const form = $('form[data-mailto]');
   if (!form) return;
   const note = $('#brief-note');
 
@@ -151,4 +151,32 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
     window.location.href = `mailto:hello@kumarharsh.in?subject=${subject}&body=${body}`;
     if (note) note.textContent = 'Opening your email app. If nothing opens, write to hello@kumarharsh.in.';
   });
+})();
+
+/* ---------- One-page nav: mark the section in view, and add a hairline once the page has scrolled ---------- */
+(function pageNav() {
+  const bar = $('.hbar');
+  if (bar) {
+    const set = () => bar.classList.toggle('is-stuck', window.scrollY > 8);
+    set();
+    addEventListener('scroll', set, { passive: true });
+  }
+  const links = $$('.hdr .nav a[href^="/#"]');
+  const ids = links.map((a) => a.getAttribute('href').slice(2));
+  const targets = ids.map((id) => document.getElementById(id));
+  if (!links.length || targets.some((t) => !t) || location.pathname !== '/') return;
+  const mark = (id) => links.forEach((a) => {
+    const on = a.getAttribute('href') === '/#' + id;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+  const pick = () => {
+    const line = innerHeight * 0.35;
+    let cur = '';
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) cur = ids[i]; });
+    mark(cur);
+  };
+  pick();
+  addEventListener('scroll', pick, { passive: true });
+  addEventListener('resize', pick);
 })();

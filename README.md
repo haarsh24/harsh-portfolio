@@ -1,12 +1,12 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio set in Cormorant Garamond and Hanken Grotesk, with one red dot as the only accent. The home page opens on a dark, player-style first screen.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio set in Cormorant Garamond and Hanken Grotesk, with one red dot as the only accent. The home page is one scrolling page with every section on it; the deeper pages stay as they are.
 
 ## Pages
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | Home: a dark player-style first screen (sidebar, quick picks, now-playing bar, brief matcher), then selected work, services, process, reviews, toolkit |
+| `/` | `index.html` | One page with every section: a turntable first screen with a brief matcher, then proof, Work (`#work`), Services (`#services`), About (`#about`), Writing (`#writing`) and Contact (`#contact`) |
 | `/work/` | `work/index.html` | Contact sheet and a filterable index of all ten projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
 | `/services/` | `services/index.html` | Services and the scope estimator |
@@ -19,17 +19,19 @@ Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfol
 Each page is plain HTML with its content written in place, so editing a sentence means editing that file. No framework is needed to render them.
 
 - `src/site.css` holds the styles shared by every page. Anything specific to one page sits in that page's `<style>`.
-- `src/site.js` holds all behaviour: the phone menu, the work filter, the outage demo, the estimator and the contact form. Each block only runs on pages that contain its markup.
+- `src/site.js` holds all behaviour: the phone menu, the sticky header and the nav's scroll-spy, the work filter, the outage demo, the estimator and the contact form. Each block only runs on pages that contain its markup.
+- Every page shares one header (sticky, with the nav pointing at the home sections `/#work`, `/#services`, `/#about`, `/#writing`, `/#contact`), a light phone menu and one footer. Plain `.dk` bands on the inner pages are light via `.dk.lt`; only the Honey outage demo and the services estimator stay dark.
+- A form that composes an email carries the `data-mailto` attribute. `site.js` only listens to `form[data-mailto]`, so the home page's brief matcher (`#brief`) is not mistaken for it.
 - The contact form and the estimator open a pre-written email to hello@kumarharsh.in. There is no backend.
 
-### Home first screen
+### Home page
 
-The top of `/` is a light, minimal music player: a short headline and brief box on the left; on the right a pastel circle in which the current project's line-art draws itself, with a red dot orbiting its ring. Below, a full-width waveform is the timeline (one segment per project, a red playhead sweeps across it) over a numbered chapter strip. It uses the site's own paper and ink and the standard site header, so it reads as part of the page.
+`/` is one page. The first screen is a light, minimal turntable: a short headline and brief box on the left; on the right a line-drawn record with a tonearm, the project that is "playing", and a plain tracklist. Below it, in order: proof (numbers, past employers), then the sections **Work**, **Services**, **About**, **Writing** and **Contact**, then the shared footer. Each section is a condensed version of its deep page and links to it, so every existing URL stays live for search.
 
-- `src/home.css` styles it. Every rule is scoped under `.app`, so it cannot leak into the other pages. The only accent is the site's red (header dot, playhead, orbit dot, current chapter tick and number).
-- `src/home.js` adds the player and the brief matcher. Play, previous and next sit under the project name; clicking the circle also toggles play. On the waveform, hover previews a project, and click or drag picks one. An invisible range input gives keyboard and screen-reader control. On wide screens, clicking a chapter selects it and clicking the current one opens it. Without JavaScript the page still shows the headline, every project link and the service links.
-- The waveform is drawn on a canvas from the number of rows, so it needs no per-project markup. The bars are seeded, so they look the same on every load. With reduced motion on, nothing animates and the playhead stays at the start of each segment.
-- The ten chapter rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (circle hue), `data-stack` and optionally `data-np` (longer subtitle for the player). **To add or change a project, edit its row there**; the player, waveform and matcher read from the markup, so there is no second list to update. A project's icon is the same SVG used on `/work/`.
+- `src/home.css` styles it. The first screen is scoped under `.app` and the sections under `.pg`, so neither leaks into the other pages. The only accent is the site's red.
+- `src/home.js` adds the player (play, previous, next, scrubber, hover preview, click the record to play or pause) and the brief matcher. Without JavaScript the page still shows the headline, every project link, the service links and all the sections.
+- The ten tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). The Work section lists the same ten projects as `li.wk-i` rows and reuses each project's SVG from its record label. **To add or change a project, edit its `li.trk` row and its `li.wk-i` row.** The dial has one tick per row, so adding or removing a row also means adding or removing a `.mj` tick in the `.fx` SVG.
+- The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too. The Contact section's form (`#cform`) works like the one on `/contact/`.
 - The brief matcher is not a language model. It scores the words a visitor types against each row's `data-tags` in the browser and builds a pre-written email. Nothing is sent anywhere.
 
 ## Run it
