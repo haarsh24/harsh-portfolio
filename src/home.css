@@ -73,11 +73,15 @@
 .app .deck::after{bottom:-14px}
 .app .disc{position:absolute;left:9%;top:10%;width:80%;aspect-ratio:1;border-radius:50%;animation:spin 9s linear infinite;animation-play-state:paused;
   background:
-    conic-gradient(from 20deg,rgba(31,39,35,0) 0 12%,rgba(31,39,35,.09) 20%,rgba(31,39,35,0) 28% 62%,rgba(31,39,35,.06) 70%,rgba(31,39,35,0) 78%),
-    radial-gradient(circle,transparent 0 40%,var(--line2) 40.3% 40.8%,transparent 41.1% 70%,var(--line) 70.3% 70.8%,transparent 71.1%),
-    repeating-radial-gradient(circle,transparent 0 3px,rgba(31,39,35,.075) 3px 4px),
-    var(--deep);
-  box-shadow:inset 0 0 0 1px var(--line2)}
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23fff4e0'%3E%3Cpath d='M62.24 67.04A20.98 20.98 0 0 1 53.36 70.71' stroke-width='0.11' opacity='0.46'/%3E%3Cpath d='M71.05 58.03A22.53 22.53 0 0 1 66.58 65.26' stroke-width='0.11' opacity='0.43'/%3E%3Cpath d='M59.75 56.25A11.58 11.58 0 0 1 57.19 59.09' stroke-width='0.22' opacity='0.32'/%3E%3Cpath d='M37.98 37.61A17.26 17.26 0 0 1 47.64 32.90' stroke-width='0.18' opacity='0.41'/%3E%3Cpath d='M93.20 63.02A45.12 45.12 0 0 1 78.94 84.62' stroke-width='0.14' opacity='0.33'/%3E%3Cpath d='M45.20 62.47A13.36 13.36 0 0 1 39.33 58.04' stroke-width='0.13' opacity='0.48'/%3E%3Cpath d='M27.30 73.45A32.64 32.64 0 0 1 19.92 62.68' stroke-width='0.11' opacity='0.30'/%3E%3Cpath d='M42.96 34.94A16.62 16.62 0 0 1 48.28 33.47' stroke-width='0.14' opacity='0.48'/%3E%3Cpath d='M42.07 74.52A25.77 25.77 0 0 1 30.51 66.86' stroke-width='0.20' opacity='0.36'/%3E%3Cpath d='M20.12 45.23A30.25 30.25 0 0 1 27.86 29.39' stroke-width='0.20' opacity='0.38'/%3E%3Cpath d='M83.37 80.58A45.27 45.27 0 0 1 71.74 89.71' stroke-width='0.21' opacity='0.33'/%3E%3Cpath d='M76.27 56.61A27.09 27.09 0 0 1 70.39 67.83' stroke-width='0.21' opacity='0.47'/%3E%3Cpath d='M33.86 88.12A41.39 41.39 0 0 1 17.88 76.11' stroke-width='0.18' opacity='0.48'/%3E%3Cpath d='M63.86 28.15A25.88 25.88 0 0 1 74.09 40.54' stroke-width='0.17' opacity='0.51'/%3E%3Cpath d='M46.63 39.27A11.24 11.24 0 0 1 51.74 38.89' stroke-width='0.24' opacity='0.56'/%3E%3Cpath d='M35.29 62.84A19.53 19.53 0 0 1 31.05 54.74' stroke-width='0.10' opacity='0.44'/%3E%3Cpath d='M61.28 60.21A15.22 15.22 0 0 1 59.96 61.50' stroke-width='0.21' opacity='0.32'/%3E%3Cpath d='M35.94 61.49A18.16 18.16 0 0 1 31.92 51.74' stroke-width='0.11' opacity='0.43'/%3E%3C/g%3E%3Cg fill='%23fff4e0'%3E%3Ccircle cx='75.49' cy='27.05' r='0.30' opacity='0.65'/%3E%3Ccircle cx='27.84' cy='63.05' r='0.20' opacity='0.65'/%3E%3Ccircle cx='75.76' cy='85.89' r='0.16' opacity='0.39'/%3E%3Ccircle cx='26.11' cy='52.27' r='0.25' opacity='0.41'/%3E%3Ccircle cx='39.66' cy='55.78' r='0.20' opacity='0.53'/%3E%3Ccircle cx='33.89' cy='8.97' r='0.23' opacity='0.55'/%3E%3Ccircle cx='85.50' cy='62.53' r='0.32' opacity='0.61'/%3E%3Ccircle cx='62.54' cy='9.55' r='0.21' opacity='0.46'/%3E%3Ccircle cx='37.94' cy='36.44' r='0.13' opacity='0.33'/%3E%3Ccircle cx='62.04' cy='69.60' r='0.19' opacity='0.32'/%3E%3Ccircle cx='56.70' cy='59.38' r='0.14' opacity='0.45'/%3E%3Ccircle cx='59.47' cy='40.45' r='0.26' opacity='0.36'/%3E%3Ccircle cx='35.79' cy='70.25' r='0.20' opacity='0.35'/%3E%3Ccircle cx='91.74' cy='48.18' r='0.22' opacity='0.49'/%3E%3Ccircle cx='63.77' cy='60.30' r='0.20' opacity='0.41'/%3E%3Ccircle cx='71.82' cy='85.08' r='0.13' opacity='0.68'/%3E%3Ccircle cx='70.39' cy='76.84' r='0.24' opacity='0.31'/%3E%3Ccircle cx='83.39' cy='45.46' r='0.31' opacity='0.58'/%3E%3Ccircle cx='33.22' cy='68.63' r='0.16' opacity='0.61'/%3E%3Ccircle cx='56.14' cy='16.73' r='0.19' opacity='0.39'/%3E%3Ccircle cx='90.73' cy='46.12' r='0.31' opacity='0.62'/%3E%3Ccircle cx='47.38' cy='9.01' r='0.17' opacity='0.51'/%3E%3Ccircle cx='77.96' cy='55.15' r='0.13' opacity='0.41'/%3E%3Ccircle cx='41.16' cy='26.62' r='0.33' opacity='0.48'/%3E%3Ccircle cx='93.61' cy='46.71' r='0.33' opacity='0.45'/%3E%3Ccircle cx='53.41' cy='73.23' r='0.16' opacity='0.38'/%3E%3Ccircle cx='79.41' cy='28.71' r='0.30' opacity='0.49'/%3E%3Ccircle cx='61.37' cy='14.73' r='0.14' opacity='0.56'/%3E%3Ccircle cx='58.69' cy='7.75' r='0.29' opacity='0.49'/%3E%3Ccircle cx='55.28' cy='28.93' r='0.19' opacity='0.62'/%3E%3Ccircle cx='14.71' cy='77.08' r='0.21' opacity='0.68'/%3E%3Ccircle cx='68.72' cy='84.05' r='0.15' opacity='0.36'/%3E%3Ccircle cx='64.95' cy='9.65' r='0.15' opacity='0.63'/%3E%3Ccircle cx='25.42' cy='12.71' r='0.20' opacity='0.52'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%,
+    conic-gradient(from 20deg,rgba(255,240,215,0) 0 12%,rgba(255,240,215,.06) 20%,rgba(255,240,215,0) 28% 62%,rgba(255,240,215,.045) 70%,rgba(255,240,215,0) 78%),
+    radial-gradient(circle,transparent 0 97%,rgba(255,236,200,.22) 97.5% 98.6%,transparent 99%),
+    radial-gradient(circle,transparent 0 41.5%,rgba(255,240,215,.13) 41.8% 42.6%,transparent 43% 63%,rgba(255,240,215,.1) 63.3% 63.9%,transparent 64.2% 82%,rgba(255,240,215,.1) 82.3% 82.9%,transparent 83.3%),
+    repeating-radial-gradient(circle,transparent 0 1.7px,rgba(255,240,215,.05) 1.7px 2.2px,rgba(0,0,0,.28) 2.2px 2.7px),
+    radial-gradient(circle,#2d2823 0,#1c1814 62%,#120f0d 100%);
+  box-shadow:0 16px 30px -12px rgba(60,38,16,.55),0 0 0 1px rgba(20,14,8,.7),inset 0 0 0 2px rgba(255,236,200,.08)}
+/* the glare on the vinyl stays put while the record turns under it */
+.app .sheen{position:absolute;left:9%;top:10%;width:80%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:conic-gradient(from 322deg,rgba(255,246,228,0) 0 6%,rgba(255,246,228,.26) 13%,rgba(255,246,228,0) 22% 50%,rgba(255,246,228,.17) 63%,rgba(255,246,228,0) 72%)}
 .app.is-playing .disc{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 .app .cv{display:grid;place-items:center;color:hsl(var(--h) 30% 22%);background:hsl(var(--h) 24% 84%);transition:background .6s,color .6s}
@@ -155,13 +159,22 @@
 .app button.trk-a{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .app button.trk-a:focus-visible{outline:2px solid var(--ink)}
 
+/* ---- Vintage: an aged paper label, a brass spindle and a brass tonearm ---- */
+.app .deck .cv{color:hsl(var(--h) 34% 18%);background:radial-gradient(circle,hsl(var(--h) 42% 84%) 0,hsl(var(--h) 38% 76%) 100%);box-shadow:inset 0 0 0 1px rgba(60,38,16,.45),inset 0 0 0 5px hsl(var(--h) 40% 80%),inset 0 0 0 6px rgba(60,38,16,.28),0 0 0 2px rgba(10,7,4,.5)}
+.app .deck .cv::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .28 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");opacity:.55;mix-blend-mode:multiply}
+.app .deck .cv::after{content:"";position:absolute;left:50%;top:50%;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#efe5c6,#8d7a4f);box-shadow:0 0 0 1px rgba(40,26,10,.55),0 1px 2px rgba(0,0,0,.4)}
+.app .fx .arm path{stroke:#A38C5A;stroke-width:1.9px}
+.app .fx .arm rect{fill:#E6DCC0;stroke:#6E5C38}
+.app .fx .arm circle:not(.stylus){fill:#A38C5A;stroke:#6E5C38}
+.app .fx .base{fill:#CFC3A0;stroke:#6E5C38}
+.app .fx .arm{filter:drop-shadow(0 2px 1.6px rgba(30,20,10,.4))}
+
 /* ---- Songs, made to feel like a record: the video's art spins on the label, a light glows behind it, rows carry cover art ---- */
 .app .deck .glow{position:absolute;left:-6%;top:-4%;z-index:-1;width:112%;height:112%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(circle,hsl(var(--h) 85% 66%/.7),hsl(var(--h) 85% 66%/0) 70%)}
 .app.is-music .deck .glow{opacity:.5}
 .app.is-music.is-playing .deck .glow{opacity:1}
 .app .cv img{width:100%;height:100%;border-radius:50%;object-fit:cover;animation:spin 9s linear infinite;animation-play-state:paused}
 .app.is-playing .cv img{animation-play-state:running}
-.app.is-music .deck .cv::after{content:"";position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--line2)}
 .app .song .trk-a{grid-template-columns:48px minmax(0,1fr) auto;min-height:58px}
 .app .song .n{display:none}
 .app .song.no-th .n{display:block}
