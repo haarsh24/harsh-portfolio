@@ -121,21 +121,26 @@ const make = (tag, cls, text) => {
   list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) settle(); });
 
 
-  /* ---------- Songs: a real player ----------
-     The songs live in src/songs.json. With none listed, nothing below runs and no switch is added to the page.
-     Nothing is requested from YouTube until the visitor presses Songs. Full songs play through YouTube's own embedded
-     player (kept visible, as its terms require); this code only drives it, and the record and tonearm follow it. */
-  const VIDEO = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/;
+  /* ---------- Songs: album art and audio ----------
+     src/songs.json lists the songs. With none listed, nothing below runs and no switch is added to the page.
+     Each song plays as a 30-second preview with its album art. Both come from Apple's free iTunes Search API, asked
+     for the first time the visitor presses Songs; nothing is requested before that. The audio is a plain <audio>
+     element, so the record, tonearm, scrubber and buttons are all this page's own. */
   const songs = (Array.isArray(songData) ? songData : []).map((row, n) => {
-    const m = String(row.url || row.id || '').trim().match(VIDEO);
-    return m && row.title ? { id: m[1] || m[2], title: String(row.title), artist: String(row.artist || ''), hue: (14 + n * 53) % 360 } : null;
+    if (!row || !row.title) return null;
+    const sp = String(row.spotify || row.url || '').match(/track\/([A-Za-z0-9]+)/);
+    return {
+      title: String(row.title), artist: String(row.artist || ''), apple: row.apple ? String(row.apple) : '',
+      open: sp ? `https://open.spotify.com/track/${sp[1]}` : '',
+      hue: (14 + n * 53) % 360, audio: '', art: '', state: 'idle', ready: null,
+    };
   }).filter(Boolean);
 
   if (songs.length) {
     const NOTE = '<svg viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M120 200V90l80-16v110"/><circle cx="100" cy="204" r="20"/><circle cx="180" cy="188" r="20"/></g></svg>';
     const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-    /* The switch, the video, and the song list are added next to the project list. */
+    /* The switch, a one-line status, and the song list are added next to the project list. */
     const modeBar = make('div', 'mode js');
     modeBar.setAttribute('role', 'group');
     modeBar.setAttribute('aria-label', 'Choose what plays');
@@ -147,20 +152,13 @@ const make = (tag, cls, text) => {
       modeBar.appendChild(b);
       return b;
     });
-    const ytWrap = make('div', 'yt-wrap');
-    ytWrap.hidden = true;
-    const ytBox = make('div', 'yt');
-    const ytFrame = make('div');
-    ytFrame.id = 'yt-frame';
-    ytBox.appendChild(ytFrame);
-    const ytMsg = make('p', 'yt-msg');
-    ytMsg.setAttribute('role', 'status');
-    ytWrap.append(ytBox, ytMsg);
+    const msg = make('p', 'sg-msg');
+    msg.setAttribute('role', 'status');
     const songList = make('ol', 'tracks songs');
     songList.hidden = true;
     songList.setAttribute('aria-label', 'Songs');
     const rows = songs.map((s, n) => {
-      const li = make('li', 'trk song');
+      const li = make('li', 'trk song no-th');
       const btn = make('button', 'trk-a');
       btn.type = 'button';
       btn.append(make('span', 'n', String(n + 1).padStart(2, '0')));
@@ -173,118 +171,182 @@ const make = (tag, cls, text) => {
       btn.addEventListener('click', () => { errors = 0; if (!music.active) setMode('music'); choose(n, true); });
       return li;
     });
-    $('.pl-head').after(modeBar, ytWrap);
+    $('.pl-head').after(modeBar, msg);
     list.after(songList);
+    const glow = make('span', 'glow'); // a soft light behind the record, tinted by the song
+    glow.setAttribute('aria-hidden', 'true');
+    deck.prepend(glow);
 
     const endLabel = scrub.nextElementSibling;
     const saved = { min: scrub.min, max: scrub.max, step: scrub.step, label: scrub.getAttribute('aria-label'), end: endLabel.textContent };
-    let idx = 0, yt = null, apiAsked = false, ready = false, wantPlay = false, ticker = null, errors = 0, isOn = false, dragging = false;
-    const say = (text) => { ytMsg.textContent = text; };
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    let idx = 0, wantPlay = false, errors = 0, dragging = false, asked = false;
+    const say = (text) => { msg.textContent = text; };
 
+    /* ---- Finding each song's preview and art ---- */
+    const norm = (t) => String(t).toLowerCase().replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    function pick(results, s) {
+      const t = norm(s.title), who = norm(s.artist).split(' ')[0];
+      const ok = results.filter((r) => r.previewUrl);
+      const by = (r) => norm(`${r.artistName} ${r.collectionArtistName || ''}`).includes(who);
+      return ok.find((r) => norm(r.trackName) === t && by(r)) || ok.find((r) => norm(r.trackName).startsWith(t) && by(r)) || ok.find((r) => norm(r.trackName) === t) || null;
+    }
+    let jsonpN = 0;
+    function jsonp(url) { // a fallback for the rare browser or network that blocks the plain request
+      return new Promise((resolve, reject) => {
+        const cb = `__itunes${++jsonpN}`;
+        const tag = document.createElement('script');
+        const done = (fn, v) => { delete window[cb]; tag.remove(); fn(v); };
+        window[cb] = (data) => done(resolve, data);
+        tag.onerror = () => done(reject, new Error('jsonp'));
+        tag.src = `${url}&callback=${cb}`;
+        document.head.appendChild(tag);
+      });
+    }
+    async function lookup(s) {
+      const q = s.apple
+        ? new URLSearchParams({ id: s.apple, country: 'US' })
+        : new URLSearchParams({ term: `${s.title} ${s.artist}`, media: 'music', entity: 'song', limit: '10', country: 'US' });
+      const url = `https://itunes.apple.com/${s.apple ? 'lookup' : 'search'}?${q}`;
+      let data;
+      try { data = await (await fetch(url)).json(); } catch (e) { data = await jsonp(url); }
+      const found = (data && data.results) || [];
+      return s.apple ? found.find((r) => r.previewUrl) : pick(found, s);
+    }
+    function resolve(i) {
+      const s = songs[i];
+      if (s.ready) return s.ready;
+      s.state = 'loading';
+      s.ready = lookup(s).then((r) => {
+        if (!r) throw new Error('none');
+        s.audio = r.previewUrl;
+        s.art = String(r.artworkUrl100 || '').replace('100x100bb', '400x400bb');
+        if (!s.open && r.trackViewUrl) s.open = r.trackViewUrl;
+        s.state = 'ready';
+      }).catch(() => { s.state = 'missing'; }).then(() => resolved(i));
+      return s.ready;
+    }
+    function resolved(i) {
+      const s = songs[i], li = rows[i];
+      if (s.art) {
+        const im = make('img', 'th');
+        im.alt = '';
+        im.width = im.height = 36;
+        im.decoding = 'async';
+        im.referrerPolicy = 'no-referrer';
+        im.onerror = () => { im.remove(); li.classList.add('no-th'); };
+        im.onload = () => li.classList.remove('no-th');
+        im.src = s.art;
+        $('.trk-a', li).prepend(im);
+      }
+      if (i !== idx) return;
+      showSong(idx);
+      if (s.state === 'ready') { cue(s); if (wantPlay) go(); }
+      else if (wantPlay) skip();
+    }
+
+    /* ---- The player ---- */
     function paint(on) {
-      isOn = on;
       app.classList.toggle('is-playing', on);
       playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
       playBtn.setAttribute('aria-label', on ? 'Pause song' : 'Play song');
-      clearInterval(ticker);
-      if (on) ticker = setInterval(progress, 500);
     }
     function progress() {
-      if (!yt || !ready || dragging) return;
-      const d = yt.getDuration() || 0, t = yt.getCurrentTime() || 0;
-      scrub.value = d ? String((t / d) * 100) : '0';
-      scrub.style.setProperty('--p', `${d ? (t / d) * 100 : 0}%`);
+      if (dragging) return;
+      const d = Number.isFinite(audio.duration) ? audio.duration : 0, t = audio.currentTime || 0;
+      const pct = d ? (t / d) * 100 : 0;
+      scrub.value = String(pct);
+      scrub.style.setProperty('--p', `${pct}%`);
       pos.textContent = fmt(t);
       endLabel.textContent = d ? fmt(d) : '';
     }
     function showSong(i) {
       const s = songs[i];
       deck.style.setProperty('--h', String(s.hue));
-      npCover.innerHTML = NOTE;
+      npCover.innerHTML = '';
+      if (s.art) {
+        const art = new Image();
+        art.alt = '';
+        art.decoding = 'async';
+        art.referrerPolicy = 'no-referrer';
+        art.onerror = () => { npCover.innerHTML = NOTE; };
+        art.src = s.art;
+        npCover.appendChild(art);
+      } else npCover.innerHTML = NOTE;
+      ticks.forEach((t, n) => t.classList.toggle('on', n === Math.floor((i * total) / songs.length)));
       npTitle.textContent = s.title;
       npSub.textContent = s.artist;
-      npStack.textContent = 'Plays here, in full, through YouTube';
-      npOpen.href = `https://www.youtube.com/watch?v=${s.id}`;
+      npStack.textContent = s.state === 'ready' ? '30-second preview, courtesy of Apple' : s.state === 'missing' ? 'No preview found for this song' : 'Finding the preview…';
+      const to = s.open || `https://open.spotify.com/search/${encodeURIComponent(`${s.title} ${s.artist}`)}`;
+      const where = to.includes('spotify') ? 'Spotify' : 'Apple Music';
+      npOpen.href = to;
       npOpen.target = '_blank';
       npOpen.rel = 'noopener';
-      npOpen.textContent = 'Open on YouTube';
-      npOpen.setAttribute('aria-label', `Open ${s.title} on YouTube (new tab)`);
+      npOpen.textContent = `Open on ${where}`;
+      npOpen.setAttribute('aria-label', `Open ${s.title} on ${where} (new tab)`);
       rows.forEach((li, n) => {
         li.classList.toggle('is-current', n === i);
         $('.trk-a', li).toggleAttribute('aria-current', n === i);
       });
-      scrub.value = '0';
-      scrub.style.setProperty('--p', '0%');
-      pos.textContent = '0:00';
-      endLabel.textContent = '';
+      progress();
+      if ('mediaSession' in navigator && window.MediaMetadata) {
+        navigator.mediaSession.metadata = new window.MediaMetadata({ title: s.title, artist: s.artist, artwork: s.art ? [{ src: s.art, sizes: '400x400' }] : [] });
+      }
+    }
+    function cue(s) { if (audio.src !== s.audio) audio.src = s.audio; }
+    function go() {
+      wantPlay = false;
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => paint(false));
+    }
+    function skip() {
+      wantPlay = false;
+      errors += 1;
+      paint(false);
+      if (errors >= songs.length) { say('No previews are available right now. Use Open on Spotify.'); return; }
+      say('No preview for that one, so it was skipped.');
+      setTimeout(() => choose(idx + 1, true), 900);
     }
     function choose(i, autoplay) {
       idx = (i + songs.length) % songs.length;
-      showSong(idx);
+      audio.pause();
+      wantPlay = autoplay;
+      dragging = false;
       say('');
-      if (yt && ready) { autoplay ? yt.loadVideoById(songs[idx].id) : yt.cueVideoById(songs[idx].id); }
-      else if (autoplay) wantPlay = true;
+      const s = songs[idx];
+      showSong(idx);
+      if (s.state === 'ready') { cue(s); if (autoplay) go(); }
+      else if (s.state === 'missing') { if (autoplay) skip(); }
+      else resolve(idx);
     }
-    function onState(e) {
-      const st = e.data; // 1 playing, 2 paused, 3 buffering, 5 cued, 0 ended
-      if (st === 1) { errors = 0; say(''); }
-      if (st === 1 || st === 3) paint(true);
-      else if (st === 2 || st === 5 || st === -1) paint(false);
-      else if (st === 0) { paint(false); choose(idx + 1, true); }
-      if (st === 1) progress();
-    }
-    function onError() {
-      errors += 1;
-      paint(false);
-      if (errors >= songs.length) { say('These songs will not play here right now. Use Open on YouTube.'); return; }
-      say('That song will not play here, so it was skipped.');
-      setTimeout(() => choose(idx + 1, true), 900);
-    }
-    function build() {
-      yt = new window.YT.Player('yt-frame', {
-        host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: songs[idx].id,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
-        events: {
-          onReady: () => {
-            ready = true;
-            say('');
-            if (wantPlay) { wantPlay = false; yt.loadVideoById(songs[idx].id); } else yt.cueVideoById(songs[idx].id);
-          },
-          onStateChange: onState,
-          onError,
-        },
-      });
-    }
-    function loadApi() {
-      if (apiAsked) return;
-      apiAsked = true;
-      if (window.YT && window.YT.Player) return build();
-      const before = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (before) before(); build(); };
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      tag.async = true;
-      tag.onerror = () => { apiAsked = false; say('The player could not load. Check your connection, or use Open on YouTube.'); };
-      document.head.appendChild(tag);
-    }
+
+    audio.addEventListener('playing', () => { errors = 0; say(''); paint(true); });
+    audio.addEventListener('pause', () => { if (!audio.ended) paint(false); });
+    audio.addEventListener('ended', () => { paint(false); choose(idx + 1, true); });
+    audio.addEventListener('timeupdate', progress);
+    audio.addEventListener('loadedmetadata', progress);
+    audio.addEventListener('error', () => { if (music.active && audio.src) { say('That preview would not load.'); paint(false); } });
 
     music.prev = () => {
       errors = 0;
-      if (yt && ready && yt.getCurrentTime() > 3) { yt.seekTo(0, true); progress(); } else choose(idx - 1, true);
+      if (audio.currentTime > 3) { audio.currentTime = 0; progress(); } else choose(idx - 1, true);
     };
     music.next = () => { errors = 0; choose(idx + 1, true); };
     music.toggle = () => {
-      if (!yt || !ready) { wantPlay = true; say('Starting the player…'); return; }
-      isOn ? yt.pauseVideo() : yt.playVideo();
+      const s = songs[idx];
+      if (s.state === 'missing') { say('No preview for this song. Use Open on Spotify.'); return; }
+      if (s.state !== 'ready') { wantPlay = true; say('Finding the preview…'); resolve(idx); return; }
+      if (audio.paused) { cue(s); go(); } else audio.pause();
     };
-    music.scrub = (v) => { // while dragging or stepping: move the thumb and the time, seek on release
+    music.scrub = (v) => { // while dragging or stepping: move the thumb and the time, then seek on release
       dragging = true;
       scrub.style.setProperty('--p', `${v}%`);
-      if (yt && ready) pos.textContent = fmt(((yt.getDuration() || 0) * v) / 100);
+      if (Number.isFinite(audio.duration)) pos.textContent = fmt((audio.duration * v) / 100);
     };
     music.seek = (v) => {
       dragging = false;
-      if (yt && ready) { yt.seekTo(((yt.getDuration() || 0) * v) / 100, true); progress(); }
+      if (Number.isFinite(audio.duration)) { audio.currentTime = (audio.duration * v) / 100; progress(); }
     };
 
     function setMode(next) {
@@ -295,22 +357,30 @@ const make = (tag, cls, text) => {
         if (playing) stop();
         music.active = true;
         app.classList.add('is-music');
-        list.hidden = true; songList.hidden = false; ytWrap.hidden = false;
+        list.hidden = true; songList.hidden = false;
         $('#prev').setAttribute('aria-label', 'Previous song');
         $('#next').setAttribute('aria-label', 'Next song');
         playBtn.setAttribute('aria-label', 'Play song');
         Object.assign(scrub, { min: '0', max: '100', step: '0.5' });
         scrub.setAttribute('aria-label', 'Position in the song');
         scrub.removeAttribute('aria-valuetext');
+        if ('mediaSession' in navigator) {
+          const ms = navigator.mediaSession;
+          ms.setActionHandler('play', () => music.toggle());
+          ms.setActionHandler('pause', () => audio.pause());
+          ms.setActionHandler('previoustrack', () => music.prev());
+          ms.setActionHandler('nexttrack', () => music.next());
+        }
+        if (!asked) { asked = true; songs.forEach((_, i) => resolve(i)); }
         choose(idx, false);
-        loadApi();
       } else {
-        if (yt && ready) yt.pauseVideo();
+        audio.pause();
         paint(false);
         music.active = false;
         dragging = false;
         app.classList.remove('is-music');
-        list.hidden = false; songList.hidden = true; ytWrap.hidden = true;
+        list.hidden = false; songList.hidden = true;
+        say('');
         $('#prev').setAttribute('aria-label', 'Previous project');
         $('#next').setAttribute('aria-label', 'Next project');
         playBtn.setAttribute('aria-label', 'Play showcase');
@@ -320,6 +390,10 @@ const make = (tag, cls, text) => {
         npOpen.removeAttribute('target');
         npOpen.removeAttribute('rel');
         npOpen.textContent = 'Open project';
+        if ('mediaSession' in navigator) {
+          ['play', 'pause', 'previoustrack', 'nexttrack'].forEach((a) => navigator.mediaSession.setActionHandler(a, null));
+          navigator.mediaSession.metadata = null;
+        }
         select(current);
       }
     }

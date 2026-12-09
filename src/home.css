@@ -67,7 +67,7 @@
 .app .open:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
 
 /* ---- The turntable: a spinning record under a fixed label, a dial with one tick per project, and a tonearm that lowers when it plays ---- */
-.app .deck{--s:clamp(236px,22.5vw,324px);position:relative;flex:none;width:var(--s);height:var(--s);color:var(--ink)}
+.app .deck{--s:clamp(236px,22.5vw,324px);position:relative;isolation:isolate;flex:none;width:var(--s);height:var(--s);color:var(--ink)}
 .app .deck::before,.app .deck::after{content:"";position:absolute;left:-14px;width:15px;height:15px;opacity:.5;background:linear-gradient(currentColor,currentColor) 7px 0/1px 15px no-repeat,linear-gradient(currentColor,currentColor) 0 7px/15px 1px no-repeat}
 .app .deck::before{top:-14px}
 .app .deck::after{bottom:-14px}
@@ -83,7 +83,8 @@
 .app .cv{display:grid;place-items:center;color:hsl(var(--h) 30% 22%);background:hsl(var(--h) 24% 84%);transition:background .6s,color .6s}
 .app .cv svg{width:62%;height:62%}
 .app .cv svg g{stroke-width:3.2}
-.app .deck .cv{position:absolute;left:34%;top:35%;width:30%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2)}
+.app .deck .cv{position:absolute;left:34%;top:35%;width:30%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);transition:background .6s,color .6s,left .7s cubic-bezier(.3,.7,.2,1),top .7s cubic-bezier(.3,.7,.2,1),width .7s cubic-bezier(.3,.7,.2,1)}
+.app.is-music .deck .cv{left:27%;top:28%;width:44%}
 .app .fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .app[data-ready] .deck{cursor:pointer}
 .app .fx *{vector-effect:non-scaling-stroke}
@@ -148,14 +149,29 @@
 .app .md[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc)}
 .app .md:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 .app .mode ~ .tracks{margin-top:0;border-top:0}
-.app .yt-wrap{margin-top:18px}
-.app .yt-wrap ~ .tracks{margin-top:12px}
-.app .yt{position:relative;aspect-ratio:16/9;min-height:200px;overflow:hidden;border-radius:6px;background:var(--ink)}
-.app .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.app .yt-msg{min-height:0;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}
-.app .yt-msg:empty{display:none}
+.app .sg-msg{margin-top:12px;font-size:14px;line-height:1.5;color:var(--mut)}
+.app .sg-msg:empty{display:none}
+.app .mode ~ .sg-msg ~ .tracks{margin-top:6px}
 .app button.trk-a{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .app button.trk-a:focus-visible{outline:2px solid var(--ink)}
+
+/* ---- Songs, made to feel like a record: the video's art spins on the label, a light glows behind it, rows carry cover art ---- */
+.app .deck .glow{position:absolute;left:-6%;top:-4%;z-index:-1;width:112%;height:112%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(circle,hsl(var(--h) 85% 66%/.7),hsl(var(--h) 85% 66%/0) 70%)}
+.app.is-music .deck .glow{opacity:.5}
+.app.is-music.is-playing .deck .glow{opacity:1}
+.app .cv img{width:100%;height:100%;border-radius:50%;object-fit:cover;animation:spin 9s linear infinite;animation-play-state:paused}
+.app.is-playing .cv img{animation-play-state:running}
+.app.is-music .deck .cv::after{content:"";position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--line2)}
+.app .song .trk-a{grid-template-columns:48px minmax(0,1fr) auto;min-height:58px}
+.app .song .n{display:none}
+.app .song.no-th .n{display:block}
+.app .song.no-th.is-current .n{display:none}
+.app .song .th{grid-column:1;grid-row:1;width:36px;height:36px;border-radius:4px;object-fit:cover;background:var(--deep);transition:filter .3s}
+.app .song.is-current .th{filter:brightness(.5)}
+.app .song .eq{grid-column:1;grid-row:1;margin:0 0 0 12px;z-index:1}
+.app .song .eq i{background:#fff}
+.app .song.no-th .eq i{background:var(--acc)}
+.app .song b{font-size:16.5px}
 
 /* ---- Narrower screens ---- */
 @media (max-width:980px){
@@ -178,6 +194,11 @@
   .app .pl-meta{width:100%}
   .app .np-t{font-size:34px}
   .app .trk-a{min-height:48px}
+  .app .song .trk-a{min-height:64px}
+  .app .song .trk-a{grid-template-columns:48px minmax(0,1fr);gap:0 12px}
+  .app .song .th,.app .song .eq,.app .song .n{grid-row:1 / span 2}
+  .app .song b{grid-column:2;grid-row:1;align-self:end}
+  .app .song small{grid-column:2;grid-row:2;align-self:start;overflow:hidden;text-overflow:ellipsis}
   .app .mode{margin-top:24px}
   .app .res-h{display:none}
   .app .res-row{grid-template-columns:28px minmax(0,1fr);grid-template-areas:"n t" ". m";gap:4px 12px}
@@ -190,8 +211,8 @@
 
 @media (prefers-reduced-motion:reduce){
   .app{transition:none}
-  .app .cv,.app .btn,.app .trk-a,.app .res-row,.app .fx .arm,.app .md{transition:none}
-  .app .disc{animation:none}
+  .app .cv,.app .btn,.app .trk-a,.app .res-row,.app .fx .arm,.app .md,.app .deck .glow,.app .song .th{transition:none}
+  .app .disc,.app .cv img{animation:none}
   .app.is-playing .trk.is-current .eq i{animation:none}
 }
 
