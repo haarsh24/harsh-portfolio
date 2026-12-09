@@ -3,6 +3,8 @@
    The matcher is not a language model. It scores the words in a brief against the tags written on each
    project and service in index.html (data-tags), entirely in the browser. */
 
+import songData from './songs.json';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const make = (tag, cls, text) => {
@@ -94,11 +96,14 @@ const make = (tag, cls, text) => {
   }
   const restartTimer = () => { if (playing) start(); };
 
-  $('#prev').addEventListener('click', () => { select(current - 1); restartTimer(); });
-  $('#next').addEventListener('click', () => { select(current + 1); restartTimer(); });
-  playBtn.addEventListener('click', () => (playing ? stop() : start()));
+  /* The same controls run the project showcase or, when the visitor switches to Songs, the music player below. */
+  const music = { active: false, prev() {}, next() {}, toggle() {}, scrub() {}, seek() {} };
+  $('#prev').addEventListener('click', () => { if (music.active) return music.prev(); select(current - 1); restartTimer(); });
+  $('#next').addEventListener('click', () => { if (music.active) return music.next(); select(current + 1); restartTimer(); });
+  playBtn.addEventListener('click', () => { if (music.active) return music.toggle(); playing ? stop() : start(); });
   deck.addEventListener('click', () => playBtn.click()); // the turntable itself is a bigger target for the same control
-  scrub.addEventListener('input', () => { select(Number(scrub.value) - 1); restartTimer(); });
+  scrub.addEventListener('input', () => { if (music.active) return music.scrub(Number(scrub.value)); select(Number(scrub.value) - 1); restartTimer(); });
+  scrub.addEventListener('change', () => { if (music.active) music.seek(Number(scrub.value)); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 
   /* Hovering or focusing a row previews it on the sleeve; leaving returns to the track that is playing. */
@@ -114,6 +119,212 @@ const make = (tag, cls, text) => {
   list.addEventListener('focusin', preview);
   list.addEventListener('pointerleave', settle);
   list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) settle(); });
+
+
+  /* ---------- Songs: a real player ----------
+     The songs live in src/songs.json. With none listed, nothing below runs and no switch is added to the page.
+     Nothing is requested from YouTube until the visitor presses Songs. Full songs play through YouTube's own embedded
+     player (kept visible, as its terms require); this code only drives it, and the record and tonearm follow it. */
+  const VIDEO = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/;
+  const songs = (Array.isArray(songData) ? songData : []).map((row, n) => {
+    const m = String(row.url || row.id || '').trim().match(VIDEO);
+    return m && row.title ? { id: m[1] || m[2], title: String(row.title), artist: String(row.artist || ''), hue: (14 + n * 53) % 360 } : null;
+  }).filter(Boolean);
+
+  if (songs.length) {
+    const NOTE = '<svg viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M120 200V90l80-16v110"/><circle cx="100" cy="204" r="20"/><circle cx="180" cy="188" r="20"/></g></svg>';
+    const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+    /* The switch, the video, and the song list are added next to the project list. */
+    const modeBar = make('div', 'mode js');
+    modeBar.setAttribute('role', 'group');
+    modeBar.setAttribute('aria-label', 'Choose what plays');
+    const modeBtns = [['work', 'Projects'], ['music', 'Songs']].map(([mode, label]) => {
+      const b = make('button', 'md', label);
+      b.type = 'button';
+      b.dataset.mode = mode;
+      b.setAttribute('aria-pressed', String(mode === 'work'));
+      modeBar.appendChild(b);
+      return b;
+    });
+    const ytWrap = make('div', 'yt-wrap');
+    ytWrap.hidden = true;
+    const ytBox = make('div', 'yt');
+    const ytFrame = make('div');
+    ytFrame.id = 'yt-frame';
+    ytBox.appendChild(ytFrame);
+    const ytMsg = make('p', 'yt-msg');
+    ytMsg.setAttribute('role', 'status');
+    ytWrap.append(ytBox, ytMsg);
+    const songList = make('ol', 'tracks songs');
+    songList.hidden = true;
+    songList.setAttribute('aria-label', 'Songs');
+    const rows = songs.map((s, n) => {
+      const li = make('li', 'trk song');
+      const btn = make('button', 'trk-a');
+      btn.type = 'button';
+      btn.append(make('span', 'n', String(n + 1).padStart(2, '0')));
+      const eq = make('span', 'eq');
+      eq.setAttribute('aria-hidden', 'true');
+      eq.innerHTML = '<i></i><i></i><i></i>';
+      btn.append(eq, make('b', '', s.title), make('small', '', s.artist));
+      li.appendChild(btn);
+      songList.appendChild(li);
+      btn.addEventListener('click', () => { errors = 0; if (!music.active) setMode('music'); choose(n, true); });
+      return li;
+    });
+    $('.pl-head').after(modeBar, ytWrap);
+    list.after(songList);
+
+    const endLabel = scrub.nextElementSibling;
+    const saved = { min: scrub.min, max: scrub.max, step: scrub.step, label: scrub.getAttribute('aria-label'), end: endLabel.textContent };
+    let idx = 0, yt = null, apiAsked = false, ready = false, wantPlay = false, ticker = null, errors = 0, isOn = false, dragging = false;
+    const say = (text) => { ytMsg.textContent = text; };
+
+    function paint(on) {
+      isOn = on;
+      app.classList.toggle('is-playing', on);
+      playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+      playBtn.setAttribute('aria-label', on ? 'Pause song' : 'Play song');
+      clearInterval(ticker);
+      if (on) ticker = setInterval(progress, 500);
+    }
+    function progress() {
+      if (!yt || !ready || dragging) return;
+      const d = yt.getDuration() || 0, t = yt.getCurrentTime() || 0;
+      scrub.value = d ? String((t / d) * 100) : '0';
+      scrub.style.setProperty('--p', `${d ? (t / d) * 100 : 0}%`);
+      pos.textContent = fmt(t);
+      endLabel.textContent = d ? fmt(d) : '';
+    }
+    function showSong(i) {
+      const s = songs[i];
+      deck.style.setProperty('--h', String(s.hue));
+      npCover.innerHTML = NOTE;
+      npTitle.textContent = s.title;
+      npSub.textContent = s.artist;
+      npStack.textContent = 'Plays here, in full, through YouTube';
+      npOpen.href = `https://www.youtube.com/watch?v=${s.id}`;
+      npOpen.target = '_blank';
+      npOpen.rel = 'noopener';
+      npOpen.textContent = 'Open on YouTube';
+      npOpen.setAttribute('aria-label', `Open ${s.title} on YouTube (new tab)`);
+      rows.forEach((li, n) => {
+        li.classList.toggle('is-current', n === i);
+        $('.trk-a', li).toggleAttribute('aria-current', n === i);
+      });
+      scrub.value = '0';
+      scrub.style.setProperty('--p', '0%');
+      pos.textContent = '0:00';
+      endLabel.textContent = '';
+    }
+    function choose(i, autoplay) {
+      idx = (i + songs.length) % songs.length;
+      showSong(idx);
+      say('');
+      if (yt && ready) { autoplay ? yt.loadVideoById(songs[idx].id) : yt.cueVideoById(songs[idx].id); }
+      else if (autoplay) wantPlay = true;
+    }
+    function onState(e) {
+      const st = e.data; // 1 playing, 2 paused, 3 buffering, 5 cued, 0 ended
+      if (st === 1) { errors = 0; say(''); }
+      if (st === 1 || st === 3) paint(true);
+      else if (st === 2 || st === 5 || st === -1) paint(false);
+      else if (st === 0) { paint(false); choose(idx + 1, true); }
+      if (st === 1) progress();
+    }
+    function onError() {
+      errors += 1;
+      paint(false);
+      if (errors >= songs.length) { say('These songs will not play here right now. Use Open on YouTube.'); return; }
+      say('That song will not play here, so it was skipped.');
+      setTimeout(() => choose(idx + 1, true), 900);
+    }
+    function build() {
+      yt = new window.YT.Player('yt-frame', {
+        host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: songs[idx].id,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+        events: {
+          onReady: () => {
+            ready = true;
+            say('');
+            if (wantPlay) { wantPlay = false; yt.loadVideoById(songs[idx].id); } else yt.cueVideoById(songs[idx].id);
+          },
+          onStateChange: onState,
+          onError,
+        },
+      });
+    }
+    function loadApi() {
+      if (apiAsked) return;
+      apiAsked = true;
+      if (window.YT && window.YT.Player) return build();
+      const before = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (before) before(); build(); };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      tag.onerror = () => { apiAsked = false; say('The player could not load. Check your connection, or use Open on YouTube.'); };
+      document.head.appendChild(tag);
+    }
+
+    music.prev = () => {
+      errors = 0;
+      if (yt && ready && yt.getCurrentTime() > 3) { yt.seekTo(0, true); progress(); } else choose(idx - 1, true);
+    };
+    music.next = () => { errors = 0; choose(idx + 1, true); };
+    music.toggle = () => {
+      if (!yt || !ready) { wantPlay = true; say('Starting the player…'); return; }
+      isOn ? yt.pauseVideo() : yt.playVideo();
+    };
+    music.scrub = (v) => { // while dragging or stepping: move the thumb and the time, seek on release
+      dragging = true;
+      scrub.style.setProperty('--p', `${v}%`);
+      if (yt && ready) pos.textContent = fmt(((yt.getDuration() || 0) * v) / 100);
+    };
+    music.seek = (v) => {
+      dragging = false;
+      if (yt && ready) { yt.seekTo(((yt.getDuration() || 0) * v) / 100, true); progress(); }
+    };
+
+    function setMode(next) {
+      const toMusic = next === 'music';
+      if (toMusic === music.active) return;
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === next)));
+      if (toMusic) {
+        if (playing) stop();
+        music.active = true;
+        app.classList.add('is-music');
+        list.hidden = true; songList.hidden = false; ytWrap.hidden = false;
+        $('#prev').setAttribute('aria-label', 'Previous song');
+        $('#next').setAttribute('aria-label', 'Next song');
+        playBtn.setAttribute('aria-label', 'Play song');
+        Object.assign(scrub, { min: '0', max: '100', step: '0.5' });
+        scrub.setAttribute('aria-label', 'Position in the song');
+        scrub.removeAttribute('aria-valuetext');
+        choose(idx, false);
+        loadApi();
+      } else {
+        if (yt && ready) yt.pauseVideo();
+        paint(false);
+        music.active = false;
+        dragging = false;
+        app.classList.remove('is-music');
+        list.hidden = false; songList.hidden = true; ytWrap.hidden = true;
+        $('#prev').setAttribute('aria-label', 'Previous project');
+        $('#next').setAttribute('aria-label', 'Next project');
+        playBtn.setAttribute('aria-label', 'Play showcase');
+        Object.assign(scrub, { min: saved.min, max: saved.max, step: saved.step });
+        scrub.setAttribute('aria-label', saved.label);
+        endLabel.textContent = saved.end;
+        npOpen.removeAttribute('target');
+        npOpen.removeAttribute('rel');
+        npOpen.textContent = 'Open project';
+        select(current);
+      }
+    }
+    modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  }
 
   /* ---------- Brief matcher ---------- */
   const STOP = new Set(('a an the and or but if so to of for in on at by with from into about as is are was were be been am do does did have has had can could would should will just want wants need needs like looking look help me my mine we our us you your i im ive it its this that these those very really some any also get got make makes build builds create app apps new using use something someone thing things please hi hello hey ai').split(' '));

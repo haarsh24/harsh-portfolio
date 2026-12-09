@@ -7,8 +7,9 @@ Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfol
 | Route | File | What it is |
 | --- | --- | --- |
 | `/` | `index.html` | One page with every section: a turntable first screen with a brief matcher, then proof, Work (`#work`), Services (`#services`), About (`#about`), Writing (`#writing`) and Contact (`#contact`) |
-| `/work/` | `work/index.html` | Contact sheet and a filterable index of all ten projects |
+| `/work/` | `work/index.html` | Contact sheet and a filterable index of all eleven projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
+| `/work/changelens/` | `work/changelens/index.html` | ChangeLens case study (code change impact analysis, runs on your computer) |
 | `/services/` | `services/index.html` | Services and the scope estimator |
 | `/services/ai-agents/`, `/rag/`, `/mvp-sprint/`, `/ai-reliability/` | `services/<slug>/index.html` | One landing page per service, each with FAQs |
 | `/writing/` | `writing/index.html` | Index of articles |
@@ -30,9 +31,11 @@ Each page is plain HTML with its content written in place, so editing a sentence
 
 - `src/home.css` styles it. The first screen is scoped under `.app` and the sections under `.pg`, so neither leaks into the other pages. The only accent is the site's red.
 - `src/home.js` adds the player (play, previous, next, scrubber, hover preview, click the record to play or pause) and the brief matcher. Without JavaScript the page still shows the headline, every project link, the service links and all the sections.
-- The ten tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). The Work section lists the same ten projects as `li.wk-i` rows and reuses each project's SVG from its record label. **To add or change a project, edit its `li.trk` row and its `li.wk-i` row.** The dial has one tick per row, so adding or removing a row also means adding or removing a `.mj` tick in the `.fx` SVG.
+- The eleven tracklist rows (`li.trk`) and the four service links (`nav.svc`) are plain HTML in `index.html`. Each carries `data-tags` (words the matcher looks for); rows also carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). The Work section lists the same ten projects as `li.wk-i` rows and reuses each project's SVG from its record label. **To add or change a project, edit its `li.trk` row and its `li.wk-i` row.** The dial has one tick per row, so adding or removing a row also means adding or removing a `.mj` tick in the `.fx` SVG.
 - The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too. The Contact section's form (`#cform`) works like the one on `/contact/`.
 - The brief matcher is not a language model. It scores the words a visitor types against each row's `data-tags` in the browser and builds a pre-written email. Nothing is sent anywhere.
+- Honey and ChangeLens are the featured projects: the first two Work rows carry the class `wk-feat` in `index.html`. Remove that class to make every row equal.
+- The player can also play songs. Put them in `src/songs.json` (a list of `{ "url": "<YouTube link or 11-character id>", "title": "...", "artist": "..." }`); with an empty list the page shows no switch and loads nothing extra. With songs, a Projects / Songs switch appears above the list. Nothing is requested from YouTube until a visitor presses Songs. Songs play in full through YouTube's embedded player (`youtube-nocookie.com`), so ads can appear and a few videos block embedding; those are skipped automatically.
 
 ## Run it
 
@@ -58,7 +61,7 @@ Vercel builds the site with `vite build` and serves `dist/`.
 ## Content to keep current
 
 - The arch illustration on `/about/` stands in for a portrait. Swap it for a photo when you have one.
-- Counts such as "ten projects" and "Four of ten" and "68+ repositories" appear on several pages. Search for them when they change.
+- Counts such as "eleven projects" and "Four of eleven" and "68+ repositories" appear on several pages. Search for them when they change.
 - Career dates live on `/` and `/about/`.
 - Timelines (10–14 days, 2–3 weeks, 1–2 weeks) appear on `/services/`, the four service pages and `/writing/how-long-to-build-an-ai-agent/`. Change them together.
 - Article dates are in each article's byline, its JSON-LD, `public/feed.xml` and `public/sitemap.xml`.

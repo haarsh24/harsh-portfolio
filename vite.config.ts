@@ -8,6 +8,7 @@ const pages = {
   home: 'index.html',
   work: 'work/index.html',
   honey: 'work/honey/index.html',
+  changelens: 'work/changelens/index.html',
   services: 'services/index.html',
   about: 'about/index.html',
   contact: 'contact/index.html',
