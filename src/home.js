@@ -35,6 +35,8 @@ const make = (tag, cls, text) => {
     tags: el.dataset.tags || '',
   }));
   const total = tracks.length;
+  $('#tracks').style.setProperty('--n', total);
+  $('#scrub').max = total;
 
   /* ---------- Now playing ---------- */
   const deck = $('#deck');
@@ -43,22 +45,40 @@ const make = (tag, cls, text) => {
   const npSub = $('#np-s');
   const npStack = $('#np-k');
   const npOpen = $('#np-open');
-  const pos = $('#pos');
-  const scrub = $('#scrub');
   const playBtn = $('#play');
-  const ticks = $$('.mj', deck);
   const ICON_PLAY = playBtn.innerHTML;
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>';
 
+  const scrub = $('#scrub');
+  const wave = $('#wave');
+  const cvs = $('#wv');
+  const g = cvs.getContext('2d');
+  const STEP = 4200; // ms each project plays for
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
   let current = 0;
-  let previewing = false; // true while the pointer or focus is on a row in the tracklist
-  let timer = null;
+  let previewing = false; // true while the pointer or focus is on a project
   let playing = false;
+  let raf = 0;
+  let startedAt = 0;
+  let frac = 0; // how far through the current project the playhead is, 0 to 1
+  let shown = -1;
+  let hot = -1; // project under the pointer, drawn a little darker on the waveform
 
   function show(i) {
+    if (i === shown) return;
+    shown = i;
     const t = tracks[i];
     deck.style.setProperty('--h', String(t.hue));
+    tracks.forEach((x, n) => x.el.classList.toggle('is-shown', n === i));
     npCover.innerHTML = t.coverHTML;
+    if (!reduceMotion.matches) {
+      // The line-art draws itself in: every stroke is normalised to length 1 and animated in CSS.
+      $$('path,circle,rect,line,ellipse,polyline', npCover).forEach((el) => el.setAttribute('pathLength', '1'));
+      npCover.classList.remove('draw');
+      void npCover.offsetWidth;
+      npCover.classList.add('draw');
+    }
     npTitle.textContent = t.title;
     npSub.textContent = t.sub;
     npStack.textContent = t.stack;
@@ -66,50 +86,186 @@ const make = (tag, cls, text) => {
     npOpen.setAttribute('aria-label', `Open project: ${t.title}`);
   }
 
+  /* ---------- Waveform: one segment per project, a red playhead, click or drag to move ---------- */
+  const rgba = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+  const css = getComputedStyle(app);
+  const INK = css.getPropertyValue('--ink').trim() || '#1F2723';
+  const ACC = css.getPropertyValue('--acc').trim() || '#D8452B';
+  const rng = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  let W = 0;
+  let H = 0;
+  let dpr = 1;
+  let pitch = 5;
+  let seg = 0;
+  let per = 0;
+  let shapes = [];
+
+  function layout() {
+    const r = wave.getBoundingClientRect();
+    if (!r.width) return;
+    W = r.width;
+    H = r.height;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    pitch = W < 560 ? 4 : 5;
+    seg = W / total;
+    per = Math.max(4, Math.floor((seg - pitch * 2) / pitch));
+    // The bars are made up, but stable: each project gets its own repeatable shape, so the waveform looks the same on every visit.
+    shapes = tracks.map((_, k) => {
+      const rand = rng(k * 7919 + 17);
+      const wild = [0.2, 0.55, 0.9][k % 3];
+      const gain = 0.58 + 0.42 * rand(); // some projects are quieter than others
+      let smooth = 0.5;
+      return Array.from({ length: per }, (__, j) => {
+        const u = per > 1 ? j / (per - 1) : 0.5;
+        const env = 0.2 + 0.8 * Math.sin(Math.PI * (0.06 + 0.88 * u)) ** 0.8;
+        smooth = smooth * 0.6 + rand() * 0.4;
+        const n = wild * rand() + (1 - wild) * smooth;
+        return Math.max(0.07, Math.min(1, gain * env * (0.3 + 0.875 * n)));
+      });
+    });
+    drawWave();
+  }
+
+  function drawWave() {
+    if (!W) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const mid = H / 2;
+    const amp = H * 0.42;
+    const head = Math.min(W - 3, Math.max(3, ((current + frac) / total) * W));
+    const played = rgba(INK, 0.9);
+    const faint = rgba(INK, 0.24);
+    const warm = rgba(INK, 0.5);
+    g.lineCap = 'round';
+    g.lineWidth = 2;
+    shapes.forEach((bars, k) => {
+      const x0 = k * seg + (seg - (per - 1) * pitch) / 2;
+      const idle = k === hot ? warm : faint;
+      bars.forEach((a, j) => {
+        const x = x0 + j * pitch;
+        g.strokeStyle = x <= head ? played : idle;
+        g.beginPath();
+        g.moveTo(x, mid - a * amp);
+        g.lineTo(x, mid + a * amp);
+        g.stroke();
+      });
+    });
+    g.strokeStyle = ACC;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(head, 9);
+    g.lineTo(head, H);
+    g.stroke();
+    g.fillStyle = ACC;
+    g.beginPath();
+    g.arc(head, 5, 4.5, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  /* The playhead and the red dot on the ring both show where the playing project is. */
+  function progress() {
+    app.style.setProperty('--a', `${(current + frac) * (360 / total)}deg`);
+    drawWave();
+  }
+
   function select(i) {
     current = (i + total) % total;
     tracks.forEach((x, n) => x.el.classList.toggle('is-current', n === current));
-    pos.textContent = String(current + 1).padStart(2, '0');
     scrub.value = String(current + 1);
-    ticks.forEach((t, n) => t.classList.toggle('on', n === current));
-    scrub.style.setProperty('--p', `${(current / (total - 1)) * 100}%`);
     scrub.setAttribute('aria-valuetext', `Project ${current + 1} of ${total}: ${tracks[current].title}`);
+    frac = 0;
+    startedAt = performance.now();
     if (!previewing) show(current);
+    progress();
   }
 
+  function tick(now) {
+    if (!playing) return;
+    const elapsed = now - startedAt;
+    if (elapsed >= STEP) select(current + 1);
+    else if (!reduceMotion.matches) { frac = elapsed / STEP; progress(); }
+    raf = requestAnimationFrame(tick);
+  }
   function stop() {
     playing = false;
-    clearInterval(timer);
+    cancelAnimationFrame(raf);
     app.classList.remove('is-playing');
     playBtn.innerHTML = ICON_PLAY;
     playBtn.setAttribute('aria-label', 'Play showcase');
   }
   function start() {
     playing = true;
-    clearInterval(timer);
-    timer = setInterval(() => select(current + 1), 4200);
+    startedAt = performance.now() - frac * STEP;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
     app.classList.add('is-playing');
     playBtn.innerHTML = ICON_PAUSE;
     playBtn.setAttribute('aria-label', 'Pause showcase');
   }
-  const restartTimer = () => { if (playing) start(); };
 
-  $('#prev').addEventListener('click', () => { select(current - 1); restartTimer(); });
-  $('#next').addEventListener('click', () => { select(current + 1); restartTimer(); });
+  const setHot = (i) => {
+    if (hot === i) return;
+    hot = i;
+    tracks.forEach((x, n) => x.el.classList.toggle('is-hot', n === i));
+    drawWave();
+  };
+  const previewAt = (i) => { previewing = true; show(i); setHot(i); };
+  const settle = () => { previewing = false; show(current); setHot(-1); };
+  const pick = (i) => { previewing = false; select(i); };
+
+  $('#prev').addEventListener('click', () => pick(current - 1));
+  $('#next').addEventListener('click', () => pick(current + 1));
   playBtn.addEventListener('click', () => (playing ? stop() : start()));
-  deck.addEventListener('click', () => playBtn.click()); // the turntable itself is a bigger target for the same control
-  scrub.addEventListener('input', () => { select(Number(scrub.value) - 1); restartTimer(); });
+  deck.addEventListener('click', () => playBtn.click()); // the circle itself is a bigger target for the same control
+  scrub.addEventListener('input', () => pick(Number(scrub.value) - 1));
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 
-  /* Hovering or focusing a row previews it on the sleeve; leaving returns to the track that is playing. */
+  const idxAt = (e) => {
+    const r = wave.getBoundingClientRect();
+    return Math.max(0, Math.min(total - 1, Math.floor(((e.clientX - r.left) / r.width) * total)));
+  };
+  wave.addEventListener('pointerdown', (e) => {
+    pick(idxAt(e));
+    setHot(e.pointerType === 'mouse' ? current : -1);
+    try { wave.setPointerCapture(e.pointerId); } catch (err) { /* not every pointer can be captured */ }
+  });
+  wave.addEventListener('pointermove', (e) => {
+    const i = idxAt(e);
+    if (e.buttons & 1) {
+      if (i !== current) { pick(i); setHot(e.pointerType === 'mouse' ? i : -1); }
+    } else if (e.pointerType === 'mouse') previewAt(i);
+  });
+  wave.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !(e.buttons & 1)) settle(); });
+  new ResizeObserver(layout).observe(wave);
+
+  /* Hovering or focusing a project in the list previews it in the circle; leaving returns to the one that is playing.
+     On wide screens a click moves the playhead there, and a second click opens the project. */
   const list = $('#tracks');
   const preview = (e) => {
     const row = e.target.closest('.trk');
     if (!row) return;
-    previewing = true;
-    show(tracks.findIndex((t) => t.el === row));
+    previewAt(tracks.findIndex((t) => t.el === row));
   };
-  const settle = () => { previewing = false; show(current); };
+  const wideDial = matchMedia('(min-width: 901px)');
+  list.addEventListener('click', (e) => {
+    const row = e.target.closest('.trk');
+    if (!row || !wideDial.matches) return;
+    const i = tracks.findIndex((t) => t.el === row);
+    if (i === current) return;
+    e.preventDefault();
+    pick(i);
+    setHot(i);
+  });
   list.addEventListener('pointerover', preview);
   list.addEventListener('focusin', preview);
   list.addEventListener('pointerleave', settle);
@@ -284,6 +440,7 @@ const make = (tag, cls, text) => {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && inResults) resBack.click(); });
 
   /* ---------- Ready ---------- */
+  layout();
   select(0);
   app.dataset.ready = '';
 })();
