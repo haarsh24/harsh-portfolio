@@ -86,7 +86,6 @@ const make = (tag, cls, text) => {
   let previewing = false; // true while the pointer or focus is on a row in the tracklist
   let timer = null;
   let playing = false;
-  let startInSongs = null; // set below when there are songs: the page opens on Songs
 
   function show(i) {
     const t = tracks[i];
@@ -273,6 +272,11 @@ const make = (tag, cls, text) => {
       }).catch(() => { s.state = 'missing'; }).then(() => resolved(i));
       return s.ready;
     }
+    function warm() {
+      if (asked) return;
+      asked = true;
+      songs.forEach((_, i) => resolve(i));
+    }
     function resolved(i) {
       const s = songs[i], li = rows[i];
       if (s.art) {
@@ -286,7 +290,7 @@ const make = (tag, cls, text) => {
         im.src = s.art;
         $('.trk-a', li).prepend(im);
       }
-      if (i !== idx) return;
+      if (i !== idx || !music.active) return; // lookups run in the background while Projects shows
       showSong(idx);
       if (s.state === 'ready') { cue(s); if (wantPlay) go(); }
       else if (wantPlay) skip();
@@ -423,7 +427,7 @@ const make = (tag, cls, text) => {
           ms.setActionHandler('previoustrack', () => music.prev());
           ms.setActionHandler('nexttrack', () => music.next());
         }
-        if (!asked) { asked = true; songs.forEach((_, i) => resolve(i)); }
+        warm();
         choose(idx, false);
       } else {
         audio.pause();
@@ -447,11 +451,11 @@ const make = (tag, cls, text) => {
       }
     }
     modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-    startInSongs = () => setMode('music');
+    // The page opens on Projects. Look the previews up once the browser is idle, so a tap on a song can play at once.
+    (window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 800))(warm);
   }
 
   /* ---------- Ready ---------- */
   select(0);
-  if (startInSongs) startInSongs();
   app.dataset.ready = '';
 })();
