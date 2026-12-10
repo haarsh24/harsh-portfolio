@@ -64,11 +64,12 @@
 .app .scrub input::-moz-range-progress{height:2px;border-radius:1px;background:var(--ink)}
 .app .scrub input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--acc)}
 .app .scrub input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
-.app .open{flex:none;margin-left:auto;display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:7px;transition:text-decoration-color .2s}
-.app .open:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.app .open{flex:none;margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.app .open:hover{background:var(--ink);color:var(--paper)}
+.app .open:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 /* ---- The turntable: a spinning record under a fixed label, a dial with one tick per project, and a tonearm that lowers when it plays ---- */
-.app .deck{--s:clamp(236px,22.5vw,324px);position:relative;isolation:isolate;flex:none;width:var(--s);height:var(--s);color:var(--ink)}
+.app .deck{--s:clamp(236px,22.5vw,324px);scroll-margin-top:84px;position:relative;isolation:isolate;flex:none;width:var(--s);height:var(--s);color:var(--ink)}
 .app .deck::before,.app .deck::after{content:"";position:absolute;left:-14px;width:15px;height:15px;opacity:.5;background:linear-gradient(currentColor,currentColor) 7px 0/1px 15px no-repeat,linear-gradient(currentColor,currentColor) 0 7px/15px 1px no-repeat}
 .app .deck::before{top:-14px}
 .app .deck::after{bottom:-14px}

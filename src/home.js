@@ -82,6 +82,15 @@ const make = (tag, cls, text) => {
   const ICON_PLAY = playBtn.innerHTML;
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>';
 
+  /* On a phone the record sits well above the list, so picking a row would change something nobody can see.
+     After a pick, scroll back up to the record unless most of it is already on screen. */
+  const showPlayer = () => {
+    const r = deck.getBoundingClientRect();
+    const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (seen > r.height * 0.6) return;
+    deck.scrollIntoView({ block: 'start' });
+  };
+
   let current = 0;
   let previewing = false; // true while the pointer or focus is on a row in the tracklist
   let timer = null;
@@ -159,6 +168,7 @@ const make = (tag, cls, text) => {
     if (playing) stop(); // hold on the project they chose
     previewing = false;
     select(i, true);
+    showPlayer();
   });
   list.addEventListener('pointerover', preview);
   list.addEventListener('focusin', preview);
@@ -213,7 +223,7 @@ const make = (tag, cls, text) => {
       btn.append(eq, make('b', '', s.title), make('small', '', s.artist));
       li.appendChild(btn);
       songList.appendChild(li);
-      btn.addEventListener('click', () => { errors = 0; if (!music.active) setMode('music'); choose(n, true); });
+      btn.addEventListener('click', () => { errors = 0; if (!music.active) setMode('music'); choose(n, true); showPlayer(); });
       return li;
     });
     $('.pl-head').after(modeBar, msg);
@@ -298,7 +308,7 @@ const make = (tag, cls, text) => {
       playBtn.setAttribute('aria-label', on ? 'Pause song' : 'Play song');
     }
     function progress() {
-      if (dragging) return;
+      if (dragging || !music.active) return;
       const d = Number.isFinite(audio.duration) ? audio.duration : 0, t = audio.currentTime || 0;
       const pct = d ? (t / d) * 100 : 0;
       scrub.value = String(pct);
@@ -343,7 +353,13 @@ const make = (tag, cls, text) => {
     function go() {
       wantPlay = false;
       const p = audio.play();
-      if (p && p.catch) p.catch(() => paint(false));
+      if (p && p.catch) {
+        p.catch((err) => {
+          paint(false);
+          if (err && err.name === 'NotAllowedError') say('Your browser paused it. Press play to start.');
+          else if (err && err.name !== 'AbortError') say('That preview would not play.');
+        });
+      }
     }
     function skip() {
       wantPlay = false;
