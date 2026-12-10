@@ -1,4 +1,4 @@
-/* Home page, first screen: a light, minimal turntable. One serif headline, a brief box, a line-drawn record with a tonearm, a plain tracklist.
+/* Home page, first screen: a light, minimal turntable. One serif headline, a Hire me button, a line-drawn record with a tonearm, a plain tracklist.
    It uses the site's own paper and ink (site.css) and the site's own header, so it reads as part of the page, not a separate app.
    Everything is scoped under .app so the other pages and the rest of the home page keep using site.css only. */
 
@@ -27,19 +27,7 @@
 .app .hero{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .app .hero h1{order:1;max-width:10.5em;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(44px,4.7vw,72px);font-weight:300;line-height:.98;letter-spacing:-.035em;text-wrap:balance;outline:0}
 .app .intro{order:2;max-width:30em;margin-top:26px;font-size:17px;line-height:1.65;color:var(--mut)}
-.app .brief{order:3;display:flex;align-items:center;gap:12px;width:100%;max-width:500px;margin-top:38px;padding-bottom:10px;border-bottom:1px solid var(--line2);transition:border-color .2s,box-shadow .2s}
-.app .brief:focus-within{border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
-.app .brief input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:19px}
-.app .brief input::placeholder{color:var(--mut);opacity:1}
-.app .exs{order:4;display:flex;align-items:flex-start;gap:0 16px;margin-top:10px}
-.app .ex-l,.app .svc-l{display:flex;flex-wrap:wrap;gap:0 20px}
-.app .try,.app .svc>span:first-child{display:inline-flex;align-items:center;min-height:40px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:19px;color:var(--mut)}
-.app .ex{min-height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:14.5px;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:6px;transition:text-decoration-color .2s}
-.app .ex:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
-.app .svc[hidden]{display:none}
-.app .svc{order:5;display:flex;align-items:flex-start;gap:0 16px;margin-top:14px}
-.app .svc a{display:inline-flex;align-items:center;min-height:40px;font-size:14.5px;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:6px;transition:text-decoration-color .2s}
-.app .svc a:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.app .hire{order:3;margin-top:34px}
 
 /* ---- The player: turntable, now-playing text, controls, tracklist ---- */
 .app .player{min-width:0}
@@ -133,30 +121,6 @@
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .app:not([data-ready]) .js{visibility:hidden}
 
-/* ---- Brief results ---- */
-.app .res{max-width:900px;padding:8px 0 96px;outline:0}
-.app .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-left:-6px;padding:0 12px 0 6px;border:0;border-radius:22px;background:none;color:var(--mut);font-size:15px;cursor:pointer;transition:color .2s}
-.app .back:hover{color:var(--ink)}
-.app .back svg{width:18px;height:18px}
-.app .res h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin-top:20px;overflow:hidden;overflow-wrap:anywhere;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(38px,4.8vw,66px);font-weight:300;line-height:1.02;letter-spacing:-.035em}
-.app .res-sub{margin-top:16px;font-size:17px;color:var(--mut)}
-.app .res-act{margin:28px 0 44px}
-.app .res-h,.app .res-row{display:grid;grid-template-columns:36px minmax(0,2.2fr) minmax(0,1.5fr) minmax(0,1.5fr);grid-template-areas:"n t m s";gap:16px;align-items:center;padding:12px 8px}
-.app .res-h{padding-top:0;padding-bottom:10px;border-bottom:1px solid var(--line2);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:17px;color:var(--mut)}
-.app .res-row{border-bottom:1px solid var(--line);transition:background .2s}
-.app .res-row:hover{background:rgba(31,39,35,.04)}
-.app .res-n{grid-area:n;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:var(--mut)}
-.app .res-t{grid-area:t;display:flex;align-items:center;gap:14px;min-width:0}
-.app .res-t .cv{flex:none;width:48px;height:48px;border-radius:50%}
-.app .res-t .cv svg g{stroke-width:9}
-.app .tx{display:flex;flex-direction:column;min-width:0}
-.app .tx b{font-size:16px;font-weight:500;line-height:1.25}
-.app .tx small{margin-top:2px;font-size:14px;color:var(--mut)}
-.app .res-m{grid-area:m;font-size:14.5px;color:var(--ink)}
-.app .res-s{grid-area:s;font-size:14.5px;color:var(--mut)}
-.app .res-sep{margin:40px 0 6px;padding:0 8px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:19px;color:var(--mut)}
-.app .res-empty{margin:4px 8px 12px;max-width:34em;font-size:15.5px;line-height:1.55;color:var(--mut)}
-.app .res-note{margin-top:32px;font-size:14px;color:var(--mut)}
 
 /* ---- Songs: a switch above the list, the video, and rows that reuse the project list's look ---- */
 .app .mode{display:flex;gap:26px;margin-top:30px;border-bottom:1px solid var(--line2)}
@@ -203,17 +167,12 @@
   .app .view{grid-template-columns:minmax(0,1fr);gap:56px;padding-bottom:64px}
   .app .player{max-width:640px}
   .app .deck{--s:clamp(236px,34vw,300px)}
-  .app .res-h,.app .res-row{grid-template-columns:36px minmax(0,2fr) minmax(0,1.4fr);grid-template-areas:"n t m"}
-  .app .res-s,.app .res-h span:last-child{display:none}
 }
 @media (max-width:640px){
   .app .in{padding:0 24px}
   .app .view{gap:44px;padding:16px 0 48px}
   .app .hero h1{font-size:clamp(42px,12vw,52px)}
-  .app .brief{order:2;margin-top:24px}
-  .app .exs{order:3;margin-top:8px}
-  .app .intro{order:4;margin-top:28px;font-size:16px}
-  .app .svc{margin-top:16px}
+  .app .intro{margin-top:28px;font-size:16px}
   .app .pl-head{flex-direction:column;align-items:flex-start;gap:28px}
   .app .deck{--s:min(calc(100vw - 62px),300px);margin:14px 0 0 14px}
   .app .pl-meta{width:100%}
@@ -225,18 +184,11 @@
   .app .song b{grid-column:2;grid-row:1;align-self:end}
   .app .song small{grid-column:2;grid-row:2;align-self:start;overflow:hidden;text-overflow:ellipsis}
   .app .mode{margin-top:24px}
-  .app .res-h{display:none}
-  .app .res-row{grid-template-columns:28px minmax(0,1fr);grid-template-areas:"n t" ". m";gap:4px 12px}
-  .app .res-m{padding-left:62px;font-size:14px}
-  .app .res-row:not(:has(.cv)){grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m"}
-  .app .res-row:not(:has(.cv)) .res-n{display:none}
-  .app .res-row:not(:has(.cv)) .res-m{padding-left:0}
-  .app .res-act .btn{width:100%}
 }
 
 @media (prefers-reduced-motion:reduce){
   .app{transition:none}
-  .app .cv,.app .btn,.app .trk-a,.app .trk-go,.app .res-row,.app .fx .arm,.app .md,.app .deck .glow,.app .song .th{transition:none}
+  .app .cv,.app .btn,.app .trk-a,.app .trk-go,.app .fx .arm,.app .md,.app .deck .glow,.app .song .th{transition:none}
   .app .disc,.app .cv img{animation:none}
   .app.is-playing .trk.is-current .eq i{animation:none}
 }
