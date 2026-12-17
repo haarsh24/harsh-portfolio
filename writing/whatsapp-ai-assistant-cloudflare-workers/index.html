@@ -7,7 +7,7 @@
 <meta name="description" content="The architecture behind Honey, a WhatsApp AI assistant on Cloudflare Workers and D1 that runs for ₹0 a month: failover cascade, memory and cron routines.">
 <meta name="author" content="Kumar Harsh">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#EEEFEA">
+<meta name="theme-color" content="#FBFAF8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -81,8 +81,7 @@
   ]
 }
 </script>
-<link rel="preload" href="/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" type="application/rss+xml" title="Kumar Harsh: Writing" href="/feed.xml">
 <link rel="stylesheet" href="/src/site.css">
 <script type="module" src="/src/site.js"></script>
@@ -103,7 +102,7 @@
 </div>
 <main id="main"><article class="wrap" style="padding-top:40px;padding-bottom:72px">
 <nav aria-label="Breadcrumb" class="cap" style="font-size:19px"><a href="/writing/" style="display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px">Writing</a> / WhatsApp AI assistant on Cloudflare Workers</nav>
-<h1 class="hl h1" style="margin:28px 0 0;max-width:980px;font-size:clamp(38px,5vw,72px)">How to build a WhatsApp AI assistant on Cloudflare Workers</h1>
+<h1 class="hl h1" style="margin:28px 0 0;max-width:980px">How to build a WhatsApp AI assistant on Cloudflare Workers</h1>
 <p class="cap" style="margin:24px 0 0;font-size:20px">By Kumar Harsh, <time datetime="2026-11-01">1 November 2026</time>, 3 min read</p>
 <div class="prose" style="margin-top:48px">
 <p>Honey is a personal AI assistant that lives in WhatsApp. It remembers facts, sets reminders, logs expenses from receipt photos and understands voice notes in English, Hindi and Hinglish. It runs on free-tier infrastructure for ₹0 a month. This article walks through the architecture in the order a message travels through it, and what to copy if you are building something similar.</p>
@@ -139,7 +138,7 @@
 
 <section class="wrap" style="padding-bottom:104px">
 <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:32px"><h2 class="hl h2" style="margin:0">Keep reading</h2></div>
-<a class="ix" href="/writing/llm-provider-failover/" style="justify-content:space-between"><span class="hl rt" style="flex:1 1 420px;min-width:0">LLM provider failover</span><span class="muted" style="font-size:16px">Read the article</span></a><a class="ix" href="/writing/how-long-to-build-an-ai-agent/" style="justify-content:space-between;border-bottom:1px solid rgba(31,39,35,0.22)"><span class="hl rt" style="flex:1 1 420px;min-width:0">How long to build an AI agent</span><span class="muted" style="font-size:16px">Read the article</span></a>
+<a class="ix" href="/writing/llm-provider-failover/" style="justify-content:space-between"><span class="hl rt" style="flex:1 1 420px;min-width:0">LLM provider failover</span><span class="muted" style="font-size:16px">Read the article</span></a><a class="ix" href="/writing/how-long-to-build-an-ai-agent/" style="justify-content:space-between;border-bottom:1px solid #E6E4DF"><span class="hl rt" style="flex:1 1 420px;min-width:0">How long to build an AI agent</span><span class="muted" style="font-size:16px">Read the article</span></a>
 </section></main>
 <footer class="wrap sf"><div class="sf-top"><a href="/" class="serif sf-brand">Kumar Harsh</a><nav class="sf-cols" aria-label="Footer"><div class="sf-row"><a href="mailto:hello@kumarharsh.in">Email</a><a href="https://github.com/haarsh24">GitHub</a><a href="https://www.linkedin.com/in/kumarharshn/">LinkedIn</a><a href="https://x.com/bhaksaalaa">X</a></div></nav></div></footer>
 </body>

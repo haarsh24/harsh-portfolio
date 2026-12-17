@@ -1,12 +1,12 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio set in Cormorant Garamond and Hanken Grotesk, with one red dot as the only accent. The home page is one scrolling page with every section on it; the deeper pages stay as they are.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a clean, minimal style: Inter type, an off-white page, soft pastel cards and a blue primary button. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
 
 ## Pages
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | One page with every section: a turntable first screen with a Hire me button, then a row of numbers, and short Work (`#work`, three featured projects), Services (`#services`), About (`#about`), Writing (`#writing`) and Contact (`#contact`) sections. Each links to its deep page, which keeps the full detail |
+| `/` | `index.html` | One page with every section: a hero with a Hire me button, a sample Honey chat in a product window, then Work (`#work`: three featured projects and a list of more), Services (`#services`), About (`#about`), Writing (`#writing`), Songs (`#songs`) and Contact (`#contact`). Each links to its deep page, which keeps the full detail |
 | `/work/` | `work/index.html` | Contact sheet and a filterable index of all eleven projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
 | `/work/changelens/` | `work/changelens/index.html` | ChangeLens case study (code change impact analysis, runs on your computer) |
@@ -21,20 +21,21 @@ Each page is plain HTML with its content written in place, so editing a sentence
 
 - `src/site.css` holds the styles shared by every page. Anything specific to one page sits in that page's `<style>`.
 - `src/site.js` holds all behaviour: the phone menu, the sticky header and the nav's scroll-spy, the work filter, the outage demo, the estimator and the contact form. Each block only runs on pages that contain its markup.
-- Every page shares one header (sticky, with the nav pointing at the home sections `/#work`, `/#services`, `/#about`, `/#writing`, `/#contact`), a light phone menu and one footer. Plain `.dk` bands on the inner pages are light via `.dk.lt`; only the Honey outage demo and the services estimator stay dark.
-- A form that composes an email carries the `data-mailto` attribute. `site.js` only listens to `form[data-mailto]`. The home page has no form in its first screen: the **Hire me** button is a plain `mailto:` link (`p.hire a`) with a prefilled subject and body, so change the address or wording there.
+- Every page shares one header (sticky, with the nav pointing at the home sections `/#work`, `/#services`, `/#about`, `/#writing`, `/#contact`), a light phone menu and one footer. On the inner pages, `.dk.lt` bands are soft and light; the Honey case-study header and the services estimator stay dark.
+- A form that composes an email carries the `data-mailto` attribute. `site.js` only listens to `form[data-mailto]`. The home page's hero **Hire me** button is a plain `mailto:` link (`.hero-cta a.btn-fill`) with a prefilled subject and body, so change the address or wording there.
 - The contact form and the estimator open a pre-written email to hello@kumarharsh.in. There is no backend.
 
 ### Home page
 
-`/` is one page. The first screen is a light, minimal turntable: a short headline and a Hire me button on the left; on the right a line-drawn record with a tonearm, the project that is "playing", and a plain tracklist. Below it, in order: proof (numbers, past employers), then the sections **Work**, **Services**, **About**, **Writing** and **Contact**, then the shared footer. Each section is a condensed version of its deep page and links to it, so every existing URL stays live for search.
+`/` is one page of plain HTML with no framework. From the top: a hero (six small icon chips, the headline with a highlighted phrase, a short intro, **Hire me** and **See my work** buttons, and two hand-drawn doodles that hide below 1140px), a product-style window showing a sample Honey conversation, then the sections listed in the table above.
 
-- `src/home.css` styles it. The first screen is scoped under `.app` and the sections under `.pg`, so neither leaks into the other pages. The only accent is the site's red.
-- `src/home.js` adds the player (play, previous, next, scrubber, hover preview, click the record to play or pause) and the Songs/Projects switch. Without JavaScript the page still shows the headline, the Hire me button, every project link, the service links and all the sections.
-- The eleven tracklist rows (`li.trk`) are plain HTML in `index.html`. Rows carry `data-h` (label hue), `data-stack` and optionally `data-np` (longer subtitle for the player). The Work section lists the same ten projects as `li.wk-i` rows and reuses each project's SVG from its record label. **To add or change a project, edit its `li.trk` row and its `li.wk-i` row.** The dial has one tick per row, so adding or removing a row also means adding or removing a `.mj` tick in the `.fx` SVG.
-- The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too. The Contact section's form (`#cform`) works like the one on `/contact/`.
-- The home page's Work section shows three featured projects (Honey, ChangeLens, Memory), all with the class `wk-feat`. The full list of eleven is in the player's tracklist and on `/work/`.
-- The player opens on Projects and has a Projects / Songs switch above the list; the song previews are looked up in the background once the page is idle. Clicking a project row only selects it; a Live demo, View code or Case study button appears on hover, focus or tap, so nothing navigates by accident. The songs are in `src/songs.json` as `{ "title": "...", "artist": "...", "spotify": "<track link>" }` (the Spotify link is only for the Open link; `"apple": "<iTunes track id>"` is optional and pins an exact version). An empty list removes the switch and loads nothing extra. When the page loads on Songs, it asks Apple's free iTunes Search API for each song's album art and 30-second preview, plays it with a plain `<audio>` element, and sets the lock-screen controls through the Media Session API. Previews are 30 seconds because full songs cannot be hosted or embedded without a licence or a visible video player.
+- `src/home.css` styles the home page only. The shared tokens (colours, `--font`, buttons, form fields) live in `src/site.css`; use them rather than new hex values.
+- `src/home.js` is a small songs player. It builds the `ol.songs` list from `src/songs.json`, looks up a 30-second preview and cover for each song from Apple's public iTunes API, and plays one at a time. If a preview is missing or the lookup is blocked, the row points to Spotify and shows a message instead. Without JavaScript the page still shows everything else.
+- To change the songs, edit `src/songs.json` (`title`, `artist`, `spotify`; add `apple` with a track id to pin an exact preview).
+- The featured project cards (`.wcard`) and the list of more projects (`.mlist`) are written in place in `index.html`. The full set of eleven projects is on `/work/`.
+- The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too.
+- The Contact section's form (`#cform`) works like the one on `/contact/`: it opens a pre-written email.
+- The doodles and the Honey window are drawn in the page itself (inline SVG and HTML), so they need no image files. The chat in the window is a sample, and its caption says so.
 
 ## Run it
 
@@ -53,7 +54,7 @@ Vercel builds the site with `vite build` and serves `dist/`.
 
 - `404.html` is shown for any unknown URL (Vercel serves it automatically).
 - `public/` holds the favicon, the touch icon, `og.png` (the 1200 by 630 share card), `robots.txt`, `sitemap.xml` and `feed.xml` (RSS for `/writing/`).
-- `public/fonts/` holds the self-hosted Cormorant Garamond and Hanken Grotesk files (SIL Open Font License, licences included). The `@font-face` rules sit at the top of `src/site.css`.
+- `public/fonts/` holds the self-hosted Inter variable font files (latin and latin-ext, SIL Open Font License, licence included). The `@font-face` rules sit at the top of `src/site.css`.
 - `vercel.json` adds security headers, long caching for `/assets/` and `/fonts/`, and trailing slashes on routes.
 - Canonical URLs, the sitemap and the JSON-LD use `https://www.kumarharsh.in`, because the bare domain redirects to `www`. If you flip that redirect in Vercel, change them to match.
 

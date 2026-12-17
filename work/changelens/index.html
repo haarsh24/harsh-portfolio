@@ -7,7 +7,7 @@
 <meta name="description" content="ChangeLens shows what a code change will affect in a TypeScript, JavaScript, Python or Java repo, with a file and line for every claim. It runs on your computer.">
 <meta name="author" content="Kumar Harsh">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#EEEFEA">
+<meta name="theme-color" content="#FBFAF8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -51,38 +51,37 @@
   ]
 }
 </script>
-<link rel="preload" href="/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" type="application/rss+xml" title="Kumar Harsh: Writing" href="/feed.xml">
 <link rel="stylesheet" href="/src/site.css">
 <style>
 .cl-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 72px;align-items:center;margin-top:24px}
 .cl-fig{margin:0}
-.cl-fig img{display:block;width:100%;height:auto;border:1px solid rgba(31,39,35,0.22);background:#FAFAF7}
+.cl-fig img{display:block;width:100%;height:auto;border:1px solid #E6E4DF;background:#FAFAF7}
 .cl-fig figcaption{margin-top:12px;max-width:44em}
-.cl-facts{display:flex;flex-wrap:wrap;gap:20px 56px;margin:56px 0 0;padding-top:24px;border-top:1px solid rgba(31,39,35,0.22)}
-.cl-facts dt{font-size:14px;color:#5F6A64}
+.cl-facts{display:flex;flex-wrap:wrap;gap:20px 56px;margin:56px 0 0;padding-top:24px;border-top:1px solid #E6E4DF}
+.cl-facts dt{font-size:14px;color:#565654}
 .cl-facts dd{margin:4px 0 0;font-size:18px}
 .cl-two{display:flex;flex-wrap:wrap;gap:20px 72px}
-.cl-two>.k{flex:0 0 200px;margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:26px;color:#5F6A64}
+.cl-two>.k{flex:0 0 200px;margin:8px 0 0;font-family:var(--font);font-weight:700;font-size:26px;color:#565654}
 .cl-two>.v{flex:1 1 520px;min-width:0;max-width:880px}
 .cl-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
-.cl-steps li{padding-top:18px;border-top:1px solid rgba(31,39,35,0.22)}
-.cl-steps .n{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:56px;line-height:.9}
-.cl-steps h3{margin:14px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:28px;letter-spacing:-0.01em}
+.cl-steps li{padding-top:18px;border-top:1px solid #E6E4DF}
+.cl-steps .n{display:block;font-family:var(--font);font-weight:700;font-size:45px;line-height:.9}
+.cl-steps h3{margin:14px 0 0;font-family:var(--font);font-weight:650;font-size:28px;letter-spacing:-0.01em}
 .cl-steps p{margin:8px 0 0}
 .cl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
-.cl-grid>div{padding:24px 0;border-top:1px solid rgba(31,39,35,0.22)}
-.cl-grid h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:28px;letter-spacing:-0.01em}
+.cl-grid>div{padding:24px 0;border-top:1px solid #E6E4DF}
+.cl-grid h3{margin:0;font-family:var(--font);font-weight:650;font-size:28px;letter-spacing:-0.01em}
 .cl-grid p{margin:8px 0 0}
 .cl-tiers{display:flex;flex-wrap:wrap;gap:12px 36px;margin:28px 0 0;padding:0;list-style:none}
 .cl-tiers li{display:flex;align-items:center;gap:10px;font-size:16px}
 .cl-tiers i{flex:none;width:14px;height:14px;box-sizing:border-box}
 .cl-run{margin:24px 0 0;max-width:560px}
-.cl-run pre{margin:0 0 12px;padding:16px 18px;overflow-x:auto;background:#1F2723;color:#EEEFEA;font-size:15px;line-height:1.5}
+.cl-run pre{margin:0 0 12px;padding:16px 18px;overflow-x:auto;background:#191918;color:#FBFAF8;font-size:15px;line-height:1.5}
 .cl-run code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.nx{display:block;background:#E6E8E2;transition:background .4s}
-.nx:hover{background:#DADDD5}
+.nx{display:block;background:#F4F2EE;transition:background .4s}
+.nx:hover{background:#EAE7E1}
 .nt{display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .nx:hover .nt{transform:translateX(20px)}
 @media (max-width:900px){.cl-hero{grid-template-columns:minmax(0,1fr)}.cl-steps{grid-template-columns:minmax(0,1fr)}}
@@ -110,7 +109,7 @@
 <a class="tl" href="/work/">Back to work</a>
 <div class="cl-hero">
 <div>
-<h1 class="hl h1" style="margin:0;font-size:clamp(52px,7vw,100px)">ChangeLens</h1>
+<h1 class="hl h1" style="margin:0">ChangeLens</h1>
 <p class="lede" style="margin:28px 0 0;max-width:30em">Pick something you plan to change. See what else breaks, and why, with a file and line for every claim.</p>
 <p style="margin:20px 0 0"><a class="tl" href="https://github.com/haarsh24/changelens">View the code on GitHub</a></p>
 </div>
@@ -125,13 +124,13 @@
 </dl>
 </section>
 
-<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">What it is</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(26px,2.8vw,40px);line-height:1.12;letter-spacing:-0.025em">The question every change starts with: if I change this, what else is affected?</p><p class="body" style="margin:22px 0 0;max-width:620px">Add a GitHub repository, choose a function, file or route, and say what kind of change you plan. ChangeLens answers in one plain sentence, then lists what must update, what is likely affected and what is worth checking, with the tests to run.</p><p class="body" style="margin:16px 0 0;max-width:620px">Paste a pull request and it does the same, and also lists affected files the pull request did not touch.</p></div></div></section>
+<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">What it is</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.12;letter-spacing:-0.025em">The question every change starts with: if I change this, what else is affected?</p><p class="body" style="margin:22px 0 0;max-width:620px">Add a GitHub repository, choose a function, file or route, and say what kind of change you plan. ChangeLens answers in one plain sentence, then lists what must update, what is likely affected and what is worth checking, with the tests to run.</p><p class="body" style="margin:16px 0 0;max-width:620px">Paste a pull request and it does the same, and also lists affected files the pull request did not touch.</p></div></div></section>
 
 <section class="wrap" style="padding-bottom:96px">
 <h2 class="hl h2" style="margin:0 0 40px">How it works</h2>
 <ol class="cl-steps">
 <li><span class="n">1</span><h3>Add a repository</h3><p class="body" style="font-size:17px">Paste a public GitHub link, or open the bundled sample shop. Private repositories work through a read-only GitHub App.</p></li>
-<li><span class="n" style="color:#D8452B">2</span><h3>Pick the change</h3><p class="body" style="font-size:17px">Choose a function, file or route, then whether you will edit its logic, change its signature, rename or move it, or delete it.</p></li>
+<li><span class="n" style="color:#B93B12">2</span><h3>Pick the change</h3><p class="body" style="font-size:17px">Choose a function, file or route, then whether you will edit its logic, change its signature, rename or move it, or delete it.</p></li>
 <li><span class="n">3</span><h3>Read the proof</h3><p class="body" style="font-size:17px">Every item shows the chain of links that leads to it, and each link names a file and a line.</p></li>
 </ol>
 <ul class="cl-tiers" aria-label="The three kinds of result">
@@ -168,7 +167,7 @@
 <p class="body" style="margin:32px 0 0;max-width:720px;font-size:17px">Where it stops: reflection, string-based lookups and callers outside the repository are not visible, and reports say so. Java is read without compiling it. Each repository is analysed on its own.</p>
 </section>
 
-<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">Your data stays</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(26px,2.8vw,40px);line-height:1.12;letter-spacing:-0.025em">ChangeLens is software you run, not a service you send code to.</p><p class="body" style="margin:22px 0 0;max-width:620px">It keeps its map of a repository in a database on your own computer, answers only your computer, and may contact nothing but GitHub. It stores names, paths, line numbers and links, not source code. One button on the Privacy page erases everything, and that page lists every host the server has actually contacted.</p></div></div></section>
+<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">Your data stays</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.12;letter-spacing:-0.025em">ChangeLens is software you run, not a service you send code to.</p><p class="body" style="margin:22px 0 0;max-width:620px">It keeps its map of a repository in a database on your own computer, answers only your computer, and may contact nothing but GitHub. It stores names, paths, line numbers and links, not source code. One button on the Privacy page erases everything, and that page lists every host the server has actually contacted.</p></div></div></section>
 
 <section class="wrap" style="padding-bottom:104px">
 <h2 class="hl h2" style="margin:0 0 8px">Run it</h2>
@@ -180,7 +179,7 @@
 <a class="nx" href="https://memory.kumarharsh.in/">
 <div class="wrap" style="padding-top:72px;padding-bottom:80px">
 <div class="muted" style="font-size:15px">Next work</div>
-<span class="nt hl" style="margin-top:8px;font-size:clamp(52px,7vw,100px);line-height:0.98;letter-spacing:-0.035em">Memory</span>
+<span class="nt hl" style="margin-top:8px;font-size:clamp(29px,7vw,55px);line-height:0.98;letter-spacing:-0.035em">Memory</span>
 <div class="muted" style="margin-top:14px;font-size:18px">A second brain for the web, with Gemini semantic search and URL context retention.</div>
 </div>
 </a>

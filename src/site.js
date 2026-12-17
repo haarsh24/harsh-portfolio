@@ -75,14 +75,14 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
     chips.forEach((chip, i) => {
       const on = i === current;
       chip.setAttribute('aria-pressed', String(on));
-      chip.style.background = on ? '#EEEFEA' : 'transparent';
-      chip.style.color = on ? '#1F2723' : '#EEEFEA';
+      chip.style.background = on ? '#FBFAF8' : 'transparent';
+      chip.style.color = on ? '#191918' : '#FBFAF8';
     });
     rows.forEach((row, i) => {
       const failed = i < current;
       const active = i === current;
       $('[data-status]', row).textContent = failed ? chips[current].dataset.fail : active ? 'Answering' : 'Standing by';
-      $('[data-dot]', row).style.background = active ? '#D8452B' : 'transparent';
+      $('[data-dot]', row).style.background = active ? '#FA5928' : 'transparent';
       row.style.opacity = failed ? '0.45' : '1';
     });
     result.textContent = chips[current].dataset.result;
