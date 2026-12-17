@@ -1,6 +1,6 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a classic, editorial style: Bodoni Moda display headlines with Inter for body text and UI, a warm off-white page with a soft ambient glow, hairline section rules, muted pastel tiles, ink pill buttons and one dark contact panel. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a classic, editorial style: Bodoni Moda display headlines with Inter for body text and UI, a warm ivory page with a soft champagne glow, deep navy links, a warm-black ink, hairline section rules, muted pastel tiles, ink pill buttons and one dark contact panel. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
 
 ## Pages
 
