@@ -52,10 +52,12 @@
 }
 </script>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" type="application/rss+xml" title="Kumar Harsh: Writing" href="/feed.xml">
 <link rel="stylesheet" href="/src/site.css">
 <style>
 .cl-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 72px;align-items:center;margin-top:24px}
+.cl-hero h1{font-size:clamp(40px,5.4vw,68px)}
 .cl-fig{margin:0}
 .cl-fig img{display:block;width:100%;height:auto;border:1px solid #E9E6E0;background:#FAFAF7}
 .cl-fig figcaption{margin-top:12px;max-width:44em}
@@ -124,7 +126,7 @@
 </dl>
 </section>
 
-<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">What it is</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.12;letter-spacing:-0.025em">The question every change starts with: if I change this, what else is affected?</p><p class="body" style="margin:22px 0 0;max-width:620px">Add a GitHub repository, choose a function, file or route, and say what kind of change you plan. ChangeLens answers in one plain sentence, then lists what must update, what is likely affected and what is worth checking, with the tests to run.</p><p class="body" style="margin:16px 0 0;max-width:620px">Paste a pull request and it does the same, and also lists affected files the pull request did not touch.</p></div></div></section>
+<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">What it is</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.18;letter-spacing:-0.01em">The question every change starts with: if I change this, what else is affected?</p><p class="body" style="margin:22px 0 0;max-width:620px">Add a GitHub repository, choose a function, file or route, and say what kind of change you plan. ChangeLens answers in one plain sentence, then lists what must update, what is likely affected and what is worth checking, with the tests to run.</p><p class="body" style="margin:16px 0 0;max-width:620px">Paste a pull request and it does the same, and also lists affected files the pull request did not touch.</p></div></div></section>
 
 <section class="wrap" style="padding-bottom:96px">
 <h2 class="hl h2" style="margin:0 0 40px">How it works</h2>
@@ -167,7 +169,7 @@
 <p class="body" style="margin:32px 0 0;max-width:720px;font-size:17px">Where it stops: reflection, string-based lookups and callers outside the repository are not visible, and reports say so. Java is read without compiling it. Each repository is analysed on its own.</p>
 </section>
 
-<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">Your data stays</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.12;letter-spacing:-0.025em">ChangeLens is software you run, not a service you send code to.</p><p class="body" style="margin:22px 0 0;max-width:620px">It keeps its map of a repository in a database on your own computer, answers only your computer, and may contact nothing but GitHub. It stores names, paths, line numbers and links, not source code. One button on the Privacy page erases everything, and that page lists every host the server has actually contacted.</p></div></div></section>
+<section class="wrap" style="padding-bottom:96px"><div class="cl-two"><p class="k">Your data stays</p><div class="v"><p class="hl" style="margin:0;font-size:clamp(21px,2.8vw,32px);line-height:1.18;letter-spacing:-0.01em">ChangeLens is software you run, not a service you send code to.</p><p class="body" style="margin:22px 0 0;max-width:620px">It keeps its map of a repository in a database on your own computer, answers only your computer, and may contact nothing but GitHub. It stores names, paths, line numbers and links, not source code. One button on the Privacy page erases everything, and that page lists every host the server has actually contacted.</p></div></div></section>
 
 <section class="wrap" style="padding-bottom:104px">
 <h2 class="hl h2" style="margin:0 0 8px">Run it</h2>

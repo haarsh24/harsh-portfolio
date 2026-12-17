@@ -1,6 +1,6 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a quiet, premium style: Inter type, a warm off-white page with a soft ambient glow, muted pastel tiles, ink pill buttons and one dark contact panel. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a classic, editorial style: Bodoni Moda display headlines with Inter for body text and UI, a warm off-white page with a soft ambient glow, hairline section rules, muted pastel tiles, ink pill buttons and one dark contact panel. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
 
 ## Pages
 
@@ -27,9 +27,9 @@ Each page is plain HTML with its content written in place, so editing a sentence
 
 ### Home page
 
-`/` is one page of plain HTML with no framework. From the top: a hero (the headline with a marker-style highlight, a short intro, **Hire me** and **See my work** buttons, and two hand-drawn doodles that only show on screens 1440px wide or more), a product-style window with a sample Honey conversation, then the sections listed in the table above.
+`/` is one page of plain HTML with no framework. From the top: a hero (a Bodoni headline whose italic closing phrase is underlined by a hand-drawn orange swash that draws itself once, a short intro, **Hire me** and **See my work** buttons, and two fine line-art doodles that only show on screens 1440px wide or more), a product-style window with a sample Honey conversation, then the sections listed in the table above.
 
-- `src/home.css` styles the home page only. The shared tokens (colours, `--font`, `--ease`, buttons, form fields) live in `src/site.css`; use them rather than new hex values.
+- `src/home.css` styles the home page only. The shared tokens (colours, `--font`, `--display`, `--ease`, buttons, form fields) live in `src/site.css`; use them rather than new hex values.
 - The header is a floating glass pill (`.hbar` and `.hdr` in `src/site.css`). Primary buttons (`.btn-fill`) are ink; blue is kept for text links.
 - `src/home.js` has two small jobs. It plays the Honey chat once when the window scrolls into view (messages arrive, typing dots show, the reminder list ticks). The finished conversation is plain HTML, so it shows at once with no JavaScript or with reduced motion, and the window keeps its size while it plays. It also runs the songs player: it builds the `ol.songs` list from `src/songs.json`, looks up a 30-second preview and cover for each song from Apple's public iTunes API, and plays one at a time. If a preview is missing or the lookup is blocked, the row points to Spotify and shows a message instead.
 - To change the songs, edit `src/songs.json` (`title`, `artist`, `spotify`; add `apple` with a track id to pin an exact preview).
@@ -55,7 +55,7 @@ Vercel builds the site with `vite build` and serves `dist/`.
 
 - `404.html` is shown for any unknown URL (Vercel serves it automatically).
 - `public/` holds the favicon, the touch icon, `og.png` (the 1200 by 630 share card), `robots.txt`, `sitemap.xml` and `feed.xml` (RSS for `/writing/`).
-- `public/fonts/` holds the self-hosted Inter variable font files (latin and latin-ext, SIL Open Font License, licence included). The `@font-face` rules sit at the top of `src/site.css`.
+- `public/fonts/` holds the self-hosted variable fonts: Inter (latin and latin-ext) for body and UI, and Bodoni Moda (latin, upright and italic, optical-size axis) for display headlines. Both are SIL Open Font License, licences included. Small serif text uses a lower optical size (`opsz` 16 to 18) so the hairlines stay legible; large headlines use 30. The `@font-face` rules sit at the top of `src/site.css`.
 - `vercel.json` adds security headers, long caching for `/assets/` and `/fonts/`, and trailing slashes on routes.
 - Canonical URLs, the sitemap and the JSON-LD use `https://www.kumarharsh.in`, because the bare domain redirects to `www`. If you flip that redirect in Vercel, change them to match.
 
