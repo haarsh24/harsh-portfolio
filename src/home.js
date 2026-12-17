@@ -4,6 +4,49 @@
    available the row links to the song on Spotify instead. */
 import songData from './songs.json';
 
+/* ---- Honey chat: plays out once when the window scrolls into view ----
+   Without JavaScript, or with reduced motion, the finished conversation is simply shown. */
+(() => {
+  const chat = document.querySelector('[data-chat]');
+  const today = document.querySelector('[data-today]');
+  if (!chat || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = chat.querySelector('.chat-m');
+  const msgs = [...chat.querySelectorAll('.msg')];
+  const items = today ? [...today.querySelectorAll('li')] : [];
+  if (!box || msgs.length < 4) return;
+  // Keep the window the same size while the messages arrive, so nothing below it moves.
+  box.style.minHeight = `${box.offsetHeight}px`;
+  if (today) today.style.minHeight = `${today.offsetHeight}px`;
+  msgs.forEach((m) => { m.hidden = true; });
+  if (items[0]) { items[0].hidden = true; items[0].classList.remove('is-done'); }
+  if (items[1]) items[1].hidden = true;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const show = (el) => { el.hidden = false; el.classList.add('pop'); };
+  const typing = () => {
+    const t = document.createElement('p');
+    t.className = 'msg in typing';
+    t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = '<i></i><i></i><i></i>';
+    box.appendChild(t);
+    return t;
+  };
+  async function play() {
+    await wait(350); show(msgs[0]);
+    await wait(750); let t = typing();
+    await wait(1000); t.remove(); show(msgs[1]);
+    if (items[0]) { show(items[0]); await wait(550); items[0].classList.add('is-done'); }
+    await wait(1100); show(msgs[2]);
+    await wait(850); t = typing();
+    await wait(1100); t.remove(); show(msgs[3]);
+    if (items[1]) show(items[1]);
+  }
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+  }, { threshold: 0.45 });
+  io.observe(chat);
+})();
+
 const songs = Array.isArray(songData) ? songData : [];
 const list = document.querySelector('ol.songs');
 const note = document.querySelector('.songs-msg');

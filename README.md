@@ -1,12 +1,12 @@
 # Kumar Harsh | Freelance AI Engineer
 
-Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a clean, minimal style: Inter type, an off-white page, soft pastel cards and a blue primary button. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
+Source for [kumarharsh.in](https://kumarharsh.in): a small, fast, static portfolio in a quiet, premium style: Inter type, a warm off-white page with a soft ambient glow, muted pastel tiles, ink pill buttons and one dark contact panel. The home page is one scrolling page with every section on it; the deeper pages share the same header, footer and styles.
 
 ## Pages
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | One page with every section: a hero with a Hire me button, a sample Honey chat in a product window, then Work (`#work`: three featured projects and a list of more), Services (`#services`), About (`#about`), Writing (`#writing`), Songs (`#songs`) and Contact (`#contact`). Each links to its deep page, which keeps the full detail |
+| `/` | `index.html` | One page with every section: a hero with a Hire me button, a product window where a sample Honey chat plays out, then Work (`#work`: a bento of three featured projects and a list of more), Services (`#services`), About (`#about`), Writing (`#writing`), Songs (`#songs`) and Contact (`#contact`). Each links to its deep page, which keeps the full detail |
 | `/work/` | `work/index.html` | Contact sheet and a filterable index of all eleven projects |
 | `/work/honey/` | `work/honey/index.html` | Honey case study, with a live provider-outage demo |
 | `/work/changelens/` | `work/changelens/index.html` | ChangeLens case study (code change impact analysis, runs on your computer) |
@@ -27,15 +27,16 @@ Each page is plain HTML with its content written in place, so editing a sentence
 
 ### Home page
 
-`/` is one page of plain HTML with no framework. From the top: a hero (six small icon chips, the headline with a highlighted phrase, a short intro, **Hire me** and **See my work** buttons, and two hand-drawn doodles that hide below 1140px), a product-style window showing a sample Honey conversation, then the sections listed in the table above.
+`/` is one page of plain HTML with no framework. From the top: a hero (the headline with a marker-style highlight, a short intro, **Hire me** and **See my work** buttons, and two hand-drawn doodles that only show on screens 1440px wide or more), a product-style window with a sample Honey conversation, then the sections listed in the table above.
 
-- `src/home.css` styles the home page only. The shared tokens (colours, `--font`, buttons, form fields) live in `src/site.css`; use them rather than new hex values.
-- `src/home.js` is a small songs player. It builds the `ol.songs` list from `src/songs.json`, looks up a 30-second preview and cover for each song from Apple's public iTunes API, and plays one at a time. If a preview is missing or the lookup is blocked, the row points to Spotify and shows a message instead. Without JavaScript the page still shows everything else.
+- `src/home.css` styles the home page only. The shared tokens (colours, `--font`, `--ease`, buttons, form fields) live in `src/site.css`; use them rather than new hex values.
+- The header is a floating glass pill (`.hbar` and `.hdr` in `src/site.css`). Primary buttons (`.btn-fill`) are ink; blue is kept for text links.
+- `src/home.js` has two small jobs. It plays the Honey chat once when the window scrolls into view (messages arrive, typing dots show, the reminder list ticks). The finished conversation is plain HTML, so it shows at once with no JavaScript or with reduced motion, and the window keeps its size while it plays. It also runs the songs player: it builds the `ol.songs` list from `src/songs.json`, looks up a 30-second preview and cover for each song from Apple's public iTunes API, and plays one at a time. If a preview is missing or the lookup is blocked, the row points to Spotify and shows a message instead.
 - To change the songs, edit `src/songs.json` (`title`, `artist`, `spotify`; add `apple` with a track id to pin an exact preview).
-- The featured project cards (`.wcard`) and the list of more projects (`.mlist`) are written in place in `index.html`. The full set of eleven projects is on `/work/`.
-- The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). When you change a claim there, change it here too.
-- The Contact section's form (`#cform`) works like the one on `/contact/`: it opens a pre-written email.
-- The doodles and the Honey window are drawn in the page itself (inline SVG and HTML), so they need no image files. The chat in the window is a sample, and its caption says so.
+- The three work tiles (`.bcard`) and the list of more projects (`.mlist`) are written in place in `index.html`. Each tile has a small drawing of its project made from HTML and SVG, so no image files are needed. The full set of eleven projects is on `/work/`.
+- The sections' copy is written in place from the deep pages (`/work/`, `/services/`, `/about/`, `/writing/`, `/contact/`). The About band repeats the three numbers on `/about/`. When you change a claim there, change it here too.
+- The Contact section's form (`#cform`) works like the one on `/contact/`: it opens a pre-written email. It sits in a dark panel; its field colours are set under `.ct` in `src/home.css`.
+- The chat in the window is a sample, and its caption says so.
 
 ## Run it
 

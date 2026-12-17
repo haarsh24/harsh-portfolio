@@ -75,8 +75,8 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
     chips.forEach((chip, i) => {
       const on = i === current;
       chip.setAttribute('aria-pressed', String(on));
-      chip.style.background = on ? '#FBFAF8' : 'transparent';
-      chip.style.color = on ? '#191918' : '#FBFAF8';
+      chip.style.background = on ? '#FAF9F7' : 'transparent';
+      chip.style.color = on ? '#141413' : '#FAF9F7';
     });
     rows.forEach((row, i) => {
       const failed = i < current;
